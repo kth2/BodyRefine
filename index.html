@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>BodyRefine</title>
+<meta name="claude:search" content="A phone workout coach: timed warm-up, dumbbell and pull-up sets paced by a tempo guide, and a cool-down in about 45 or 60 minutes. Each lift opens with posture points numbered on a photo, then the photo moves with the lower, hold and lift counts. Logs weight and reps and suggests the next weight. Also: gym tracker, workout timer, exercise form guide.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#c8102e">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&family=Barlow+Condensed:wght@700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<main id="home">
+ <div class="hero"><div class="w">
+  <h1 id="ttl">Session A</h1><p id="sub"></p>
+  <div class="ph two" id="hph"></div>
+  <div class="seg" id="ab" aria-label="Session"><button data-v="A">Session A</button><button data-v="B">Session B</button></div>
+  <div class="seg" id="len" aria-label="Length"><button data-v="45">45 min</button><button data-v="60">60 min</button></div>
+  <button class="go" id="start">Start warm-up</button>
+ </div></div>
+ <div class="w">
+  <div class="time" id="tl"></div>
+  <p class="mute" id="est" style="margin-top:8px"></p>
+  <div id="list"></div>
+  <h2>History</h2><div id="hist"></div>
+  <h2>Settings</h2>
+  <label for="pull">Pull-up machine</label>
+  <select id="pull"><option value="as">Assisted: weight stack helps lift me</option><option value="bw">Plain bar: bodyweight</option><option value="pd">Lat pulldown: seated cable</option></select>
+  <label for="inc">Dumbbell jump at my gym</label>
+  <select id="inc"><option value="1">1 kg</option><option value="2">2 kg</option><option value="2.5">2.5 kg</option></select>
+  <label for="low">Lowering speed</label>
+  <select id="low"><option value="2">Steady: 2 seconds</option><option value="3">Controlled: 3 seconds</option><option value="4">Slow: 4 seconds</option></select>
+  <label class="chk"><input type="checkbox" id="voice">Voice coach: counts reps and gives posture cues</label>
+  <label class="chk" style="margin-top:0"><input type="checkbox" id="beep">Tempo beeps and timer sounds</label>
+  <details><summary>Back up or move my history</summary><div class="in">
+   <label for="bk" style="margin-top:0">Copy this text, or paste a backup here</label><textarea id="bk" rows="4"></textarea>
+   <button class="line" id="exp">Copy my history</button><button class="line" id="imp">Load pasted backup</button><p id="bkm" class="mute" role="status"></p></div></details>
+  <p class="mute" style="padding-block:20px 40px">Stop if you feel sharp pain, dizziness or chest pain. If you have an injury or a medical condition, check with a doctor before starting. Exercise photos: free-exercise-db (public domain).</p>
+ </div>
+</main>
+<section id="play" hidden data-p="warm">
+ <div class="top"><button id="quit" aria-label="End workout">End</button><span id="clock"></span><button id="undo">Undo</button></div>
+ <div class="prog" id="prog"></div><div class="mid" id="mid"></div><div class="act" id="act"></div>
+</section>
+<dialog id="fg"><div id="fgb"></div><button class="go" id="fgx">Close</button></dialog>
+<dialog id="dlg"><h2 style="margin:0 0 6px">End this workout?</h2><p id="dlgt"></p><button class="go" id="dgo">Keep going</button><button id="dsave">Save what I did</button><button id="ddrop">Discard it</button></dialog>
+<script src="exercises.js"></script>
+<script src="app.js"></script>
+<script>navigator.serviceWorker?.register("sw.js")</script></body></html>
