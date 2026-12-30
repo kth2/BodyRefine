@@ -3,6 +3,7 @@
 A phone workout coach that runs offline: warm-up, dumbbell and pull-up strength work, cool-down.
 
 - **Plans:** full body (A, B), body part (chest, back, shoulders, arms, legs, core) and combo sets (push, pull, chest + back, biceps + triceps, shoulders + arms, legs + core), each in a shorter and a longer version.
+- **东方功法:** 八段锦 (8 moves), 五禽戏 (10), tai chi basics (5) and a waitankung introduction (2), shown by an animated figure in time with the breath. Two 刚柔并济 plans use them as warm-up and cool-down around the weights.
 - **Weekly plan:** full body A and B in turn for 2 to 3 days a week, or push, pull, legs in turn. Missed days just move along.
 - **Styles and blocks:** build muscle, get stronger or save time. Every 6 weeks the app suggests a fresh mix of support exercises and keeps the main lifts.
 - **Is it working?** counts sets per muscle over 7 days and flags lifts that have stopped improving.
@@ -28,6 +29,7 @@ Current basis: [ACSM 2026 position stand](https://acsm.org/resistance-training-g
 | File | What is in it |
 |---|---|
 | `exercises.js` | Exercises, posture points, tempo, warm-ups and all the plans (`PLANS`) |
+| `flow.js` | 东方功法: keyframes, cues, plans and the figure |
 | `app.js` | Timers, paced sets, logging, weight suggestions |
 | `style.css` | Look |
 | `tools/build.py` | Run after every change. It rewrites `sw.js` so phones pick up the new version |
@@ -35,3 +37,5 @@ Current basis: [ACSM 2026 position stand](https://acsm.org/resistance-training-g
 No build step or packages are needed. To try it on a computer: `python3 -m http.server`, then open http://localhost:8000.
 
 General fitness guidance, not medical advice. Exercise photos: [free-exercise-db](https://github.com/yuhonas/free-exercise-db) (public domain).
+
+Eastern movement sources, described in our own words: [八段锦 group standard, 2026](https://cj.sina.com.cn/articles/view/2748597475/a3d444e301901kvs2), [五禽戏 illustrated guide](https://www.sohu.com/a/319973997_488226), [24-form tai chi notes](https://nwafu.edu.cn/docs/2013-05/20130523153157881809.doc), [waitankung instructions](http://orgbackup.tankung.com/keelung/orgindex/taiwan-areaindex/kaohsiung-district/wtk12m-oral2.html). Seconds and repeats are this app's own choice.

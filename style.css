@@ -71,3 +71,9 @@ h3{margin:14px 0 2px;font-size:17px}button.row{width:100%;text-align:left;font-w
 /* is it working */
 #fresh{margin-top:12px;min-height:52px;font-size:17px}.setsh{margin-top:14px;font-weight:600}#sets{list-style:none;padding:0;margin:6px 0 8px}#sets li{display:grid;grid-template-columns:88px 1fr 28px;gap:10px;align-items:center;min-height:30px}
 #sets i{height:12px;border-radius:6px;background:var(--line);overflow:hidden}#sets i b{display:block;height:100%;background:var(--red)}#sets em{font-style:normal;font-weight:700;text-align:right}
+/* 东方功法 */
+.fig{aspect-ratio:300/208!important;background:#eadfc6}.fig svg,.mini svg{width:100%;height:100%;display:block}.hero .fig{aspect-ratio:300/208!important}
+.mini{width:72px;height:50px;border-radius:5px;overflow:hidden;display:block}.e{background:#23324a;color:#fff}
+#play[data-p=flow]{--f:#23324a}.mid .fig{max-height:44vh;width:auto;margin:auto}#fw{min-height:1.05em}.fb{font-size:clamp(44px,14vw,64px);margin-top:4px}.mute2{font-weight:600;opacity:.85}
+#soft{width:100%;margin-top:10px;border:2px solid #fff;color:#fff}#wk .f{background:#23324a;color:#fff;font-weight:600}
+.kf{padding-left:24px;margin:4px 0}.kf small{color:var(--mute);font-size:15px;margin-left:8px}#cat button{padding:0 4px;font-size:15px}

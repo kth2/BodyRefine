@@ -124,7 +124,7 @@ upper:[['child',40],['wall',50,1],['shs',40,1],['trs',40,1]],
 lower:[['ham',50,1],['quad',50,1],['hip',50,1],['child',40]]};
 /* Plans. g group, m muscles trained (for the rest-day check), w warm-up and cool-down set, next plan to suggest.
    s shorter, l longer: [move, sets]. A combo is [[first, second], rounds], done back to back. */
-const GROUPS={full:'Full body',part:'Body part',combo:'Combo sets'};
+const GROUPS={full:'Full body',part:'Body part',combo:'Combo'};
 const PLANS={
 A:{n:'Full body A',g:'full',m:['chest','back','legs','shoulders'],w:'full',next:'B',s:[['squat',3],[['bench','bor'],4],['pull',2],['plank',2]],l:[['squat',3],[['bench','bor'],4],['pull',3],['press',2],[['curl','tri'],2],['plank',2]]},
 B:{n:'Full body B',g:'full',m:['chest','back','legs','shoulders'],w:'full',next:'A',s:[['rdl',3],['chin',3],[['inc','lat'],4],['lunge',2]],l:[['rdl',4],['chin',3],[['inc','lat'],4],['lunge',2],[['bcurl','cgp'],2],['bug',2]]},

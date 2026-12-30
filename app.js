@@ -22,7 +22,7 @@ function lifts(p,l){const q=PLANS[p][l===60?'l':'s'],M=MIXES[S.mix]||{},used=new
  let r=q.map(([x,n])=>[Array.isArray(x)?x.map(y=>sw[y]||y):sw[x]||x,n]);
  if(STYLES[S.style]?.pair){const o=[];for(const a of r){const z=o[o.length-1],free=([x])=>!Array.isArray(x)&&x!=='pull'&&x!=='chin';if(z&&free(z)&&free(a)&&z[1]===a[1]&&!X[a[0]].wu&&(MUSCLE[z[0]]||0)!==(MUSCLE[a[0]]||1))o[o.length-1]=[[z[0],a[0]],a[1]];else o.push(a)}r=o}
  return r}
-const steps=(p,l)=>{const q=PLANS[p],t=ph=>([x,s,b])=>({ph,x,s,b});return[...WARM[q.w].map(t('warm')),...lifts(p,l).map(([x,n])=>Array.isArray(x)?{ph:'lift',x:rx(x[0]),pair:x.map(rx),n}:{ph:'lift',x:rx(x),n}),...COOL[q.w].map(t('cool'))]};
+const steps=(p,l)=>{const q=PLANS[p],t=ph=>([x,s,b])=>X[x].kf?{ph,x,s:s*X[x].one,n:s}:{ph,x,s,b};if(q.soft)return q[l===60?'l':'s'].map(t('flow'));return[...WARM[q.w].map(t('warm')),...lifts(p,l).map(([x,n])=>Array.isArray(x)?{ph:'lift',x:rx(x[0]),pair:x.map(rx),n}:{ph:'lift',x:rx(x),n}),...COOL[q.w].map(t('cool'))]};
 style();
 const restOf=s=>s.pair?Math.max(...s.pair.map(x=>X[x].rest)):X[s.x].rest;
 const phases=e=>{const t=e.t,dn=[t.a,+S.low,'b'],up=[t.b,1,'t'],F=t.end,O=1-F,a=t.up?up:dn,b=t.up?dn:up,br=q=>q===up?'Breathe out':'Breathe in';
@@ -43,23 +43,26 @@ function sug(x,n){const e=X[x],l=live().filter(h=>h.log[x]?.length).pop(),as=e.k
  if(low)return{w:as?w+st:Math.max(1,w-st),r:e.lo,t:'Last time: '+last+'. '+(as?'Add some help today.':'Go lighter today.')};
  return{w,r:Math.min(e.hi,s[0].r+1),t:'Last time: '+last+'. Same weight, try for one more rep.'}}
 /* ---------- home ---------- */
+const figs=x=>`<div class="ph fig" data-fig="${x}">${FIG.still(x)}</div>`;
 const src=(x,i)=>window.PHOTOS?.[X[x].p+'.'+i]||`img/${X[x].p}.${i}.jpg`,zm=x=>{const z=X[x].z;return z?` style="transform-origin:${z[0]}% ${z[1]}%;transform:scale(${z[2]})"`:''};
-const pic=(x,cls='')=>{const f=X[x].f||[0,1],pc=X[x].pc;return`<div class="ph ${f[1]?'two':''} ${cls}"${pc?` style="--c:${pc*2}s"`:''}>${f.map(i=>`<img src="${src(x,i)}"${zm(x)} alt="${i===f[0]?esc(X[x].n):''}">`).join('')}</div>`};
+const pic=(x,cls='')=>{if(X[x].kf)return figs(x);const f=X[x].f||[0,1],pc=X[x].pc;return`<div class="ph ${f[1]?'two':''} ${cls}"${pc?` style="--c:${pc*2}s"`:''}>${f.map(i=>`<img src="${src(x,i)}"${zm(x)} alt="${i===f[0]?esc(X[x].n):''}">`).join('')}</div>`};
 const posture=x=>{const e=X[x],[a,b,k]=e.z||[50,50,1];return`<div class="ph post"><img src="${src(x,e.pf)}"${zm(x)} alt="${esc(e.n)}, key position">${e.pts.map((p,i)=>`<i style="left:${a+(p[0]-a)*k}%;top:${b+(p[1]-b)*k}%">${i+1}</i>`).join('')}</div>`};
 const points=x=>`<ol class="pts">${X[x].pts.map(p=>`<li>${esc(p[2])}</li>`).join('')}</ol>`,ul=l=>`<ul>${l.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>`;
-const guide=x=>{const e=X[x];return e.pts?`<h1>${esc(e.n)}</h1>${points(x)}<h3>Get set</h3>${ul(e.set)}<h3>Tempo</h3><p>${e.t?tempo(e)+'. Breathe out as you lift.':'Hold still for '+e.s+' s and keep breathing.'}</p><h3>Avoid</h3>${ul(e.bad)}<h3>Feel it in</h3><p>${esc(e.feel)}</p>`:`<h1>${esc(e.n)}</h1>${ul(e.c)}<h3>Pace</h3><p>${e.pace||'Slow breaths: 4 seconds in, 6 seconds out'}</p>`};
+const guide=x=>{const e=X[x];if(e.kf)return`<h1>${esc(e.n)}</h1><p class="mute">${e.fam}</p><h3>动作顺序</h3><ol class="kf">${e.kf.map(k=>`<li>${k[1]}<small>${k[0]} 秒${k[2]?k[2]==='in'?'，吸气':'，呼气':''}</small></li>`).join('')}</ol>${e.mir?'<p>然后换另一边，左右各一次算一遍。</p>':''}<h3>要领</h3>${ul(e.c)}<h3>常见错误</h3><p>${e.avoid}</p>`;return e.pts?`<h1>${esc(e.n)}</h1>${points(x)}<h3>Get set</h3>${ul(e.set)}<h3>Tempo</h3><p>${e.t?tempo(e)+'. Breathe out as you lift.':'Hold still for '+e.s+' s and keep breathing.'}</p><h3>Avoid</h3>${ul(e.bad)}<h3>Feel it in</h3><p>${esc(e.feel)}</p>`:`<h1>${esc(e.n)}</h1>${ul(e.c)}<h3>Pace</h3><p>${e.pace||'Slow breaths: 4 seconds in, 6 seconds out'}</p>`};
 const day=t=>{const d=new Date(t);d.setHours(0,0,0,0);return+d};
 const fmt=t=>new Date(t).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
 let plan='A';
 /* next plan in the programme, and the days left this week to do it (Monday to Sunday, one rest day between) */
 const seq=()=>PROGS[S.prog],addDay=(t,n)=>{const d=new Date(t);d.setDate(d.getDate()+n);return+d};
 const nextPlan=(L,skip=0)=>{const q=seq(),z=q&&L.filter(h=>q.includes(h.plan)).pop();return q?q[((z?q.indexOf(z.plan)+1:0)+skip)%q.length]:L.length?PLANS[L[L.length-1].plan].next:'A'};
-function week(L){const now=day(Date.now()),mon=addDay(now,-((new Date(now).getDay()+6)%7)),days=[...Array(7)].map((_,i)=>({t:addDay(mon,i)})),z=L[L.length-1];
+const SOFT=Object.keys(PLANS).filter(k=>PLANS[k].soft),nextSoft=L=>{const z=L.filter(h=>PLANS[h.plan].soft).pop();return z?PLANS[z.plan].next:'bdj'};
+function week(all){const L=all.filter(h=>!PLANS[h.plan].soft);const now=day(Date.now()),mon=addDay(now,-((new Date(now).getDay()+6)%7)),days=[...Array(7)].map((_,i)=>({t:addDay(mon,i)})),z=L[L.length-1];
  for(const h of L){const d=days.find(d=>d.t===day(h.start));if(d)d.done=h.plan}
+ for(const h of all)if(PLANS[h.plan].soft){const d=days.find(d=>d.t===day(h.start));if(d&&!d.done)d.soft=1}
  const n=days.filter(d=>d.done).length;let t=z?Math.max(now,addDay(day(z.start),2)):now,k=n;const first=t;
  for(let i=0;seq()&&k<3;i++,k++,t=addDay(t,2)){const d=days.find(d=>d.t===t);if(!d)break;d.plan=nextPlan(L,i);d.opt=k>=2}
- const short=p=>PLANS[p].n.split(':')[0].replace('Full body','Full').replace('Legs + core','Legs');
- $('wk').innerHTML=days.map(d=>{const p=d.done||d.plan,w=new Date(d.t).toLocaleDateString('en-GB',{weekday:'short'});return`<li class="${d.done?'d':d.plan?d.opt?'n o':'n':''}${d.t===now?' now':''}"${d.t===now?' aria-current="date"':''}><b>${w}</b><span>${p?short(p):'Rest'}</span></li>`}).join('');
+ const short=p=>PLANS[p].n.split(':')[0].replace('Full body','Full').replace('Legs + core','Legs').replace('刚柔并济','刚柔');
+ $('wk').innerHTML=days.map(d=>{const p=d.done||d.plan,w=new Date(d.t).toLocaleDateString('en-GB',{weekday:'short'});return`<li class="${d.done?'d':d.soft?'f':d.plan?d.opt?'n o':'n':''}${d.t===now?' now':''}"${d.t===now?' aria-current="date"':''}><b>${w}</b><span>${d.soft?'柔功':p?short(p):'Rest'}</span></li>`}).join('');
  const nx=PLANS[nextPlan(L)].n.split(':')[0],wd=first===now?'today':new Date(first).toLocaleDateString('en-GB',{weekday:'long'});
  $('wkt').textContent=n>=3?`${n} days done. Great week, now recover. Next up: ${nx}.`:n===2?`2 days done, target met. A third day is a bonus: ${nx}, from ${wd}.`:`${n} of 2 to 3 days done. Next: ${nx}, ${wd}.`}
 /* is it working? sets per muscle in the last 7 days, block week, and lifts that have stopped moving */
@@ -76,40 +79,42 @@ function check(L){
  $('stuck').textContent=stuck.length?`No progress in your last 3 sessions: ${stuck.join(', ')}. Check sleep and form first, then go down one step in weight and build back up, or start a fresh block.`:'';
  $('fresh').hidden=!(due||stuck.length)}
 const newBlock=()=>{S.blk=Date.now();style();save()};
-const row=(x,q,s)=>{const e=X[x];return`<button class="row" data-x="${x}"><img loading="lazy" src="${src(x,(e.f||[1])[0])}" alt=""><div><b>${esc(e.n)}</b>${q==='lift'&&unit(x)?`<small>${sug(x,s.n).w} ${unit(x)}</small>`:s.b?'<small>Both sides</small>':''}</div><div class="r">${s.s?s.s+' s':e.k==='hold'?s.n+' × '+e.s+' s':s.n+' × '+e.lo+'–'+e.hi}${e.side?'<br><small>each side</small>':''}</div></button>`};
+const row=(x,q,s)=>{const e=X[x];return`<button class="row" data-x="${x}">${e.kf?`<span class="mini">${FIG.still(x)}</span>`:`<img loading="lazy" src="${src(x,(e.f||[1])[0])}" alt="">`}<div><b>${esc(e.n)}</b>${q==='lift'&&unit(x)?`<small>${sug(x,s.n).w} ${unit(x)}</small>`:e.kf?`<small>${e.fam}</small>`:s.b?'<small>Both sides</small>':''}</div><div class="r">${e.kf?s.n+' 遍':s.s?s.s+' s':e.k==='hold'?s.n+' × '+e.s+' s':s.n+' × '+e.lo+'–'+e.hi}${e.side?'<br><small>each side</small>':''}</div></button>`};
 const cap=t=>t[0].toUpperCase()+t.slice(1);
 function home(){
  $('play').hidden=true;$('home').hidden=false;const L=live(),z=L[L.length-1],now=day(Date.now()),ago=h=>Math.round((now-day(h.start))/864e5);
  const p=plan=pick||nextPlan(L),pl=PLANS[p],l=steps(p,S.len),wk=L.filter(h=>Date.now()-h.start<6048e5).length;
  const tired=pl.m.filter(m=>L.some(h=>ago(h)<=1&&Object.keys(h.log).length&&PLANS[h.plan].m.includes(m))),lastP=L.filter(h=>h.plan===p).pop();
- $('ttl').textContent=pl.n;
- $('sub').textContent=tired.length?`You trained ${tired.join(' and ')} today or yesterday. Rest, or pick another area.`:!z?'Pick a plan. Aim for 2 to 4 days a week, and rest each area for a day.':lastP?`Last done ${ago(lastP)?ago(lastP)+(ago(lastP)===1?' day':' days')+' ago':'today'}. ${wk} workout${wk===1?'':'s'} in the past week.`:`First time on this plan. ${wk} workout${wk===1?'':'s'} in the past week.`;
- $('hph').outerHTML=pic(l.find(s=>s.ph==='lift').x).replace('class="ph','id="hph" class="ph');
+ $('ttl').textContent=pl.n.split(':')[0];
+ $('sub').textContent=pl.soft?'No weights. Slow, relaxed and fine on rest days.':tired.length?`You trained ${tired.join(' and ')} today or yesterday. Rest, or pick another area.`:!z?'Pick a plan. Aim for 2 to 4 days a week, and rest each area for a day.':lastP?`Last done ${ago(lastP)?ago(lastP)+(ago(lastP)===1?' day':' days')+' ago':'today'}. ${wk} workout${wk===1?'':'s'} in the past week.`:`First time on this plan. ${wk} workout${wk===1?'':'s'} in the past week.`;
+ $('soft').hidden=!!pl.soft||!L.some(h=>!PLANS[h.plan].soft&&ago(h)<=1);$('soft').textContent=`休息日练柔功：${PLANS[nextSoft(L)].n.split(':')[0]}，${total(nextSoft(L),45)} min`;$('soft').dataset.v=nextSoft(L);
+ $('hph').outerHTML=pic(l.find(s=>s.ph==='lift'||s.ph==='flow').x).replace('class="ph','id="hph" class="ph');
  $('cat').innerHTML=Object.entries(GROUPS).map(([k,t])=>`<button data-v="${k}" aria-pressed="${k===pl.g}">${t}</button>`).join('');
  $('plans').className=pl.g;$('plans').innerHTML=Object.entries(PLANS).filter(([,q])=>q.g===pl.g).map(([k,q])=>`<button data-v="${k}" aria-pressed="${k===p}">${q.n.replace(/: (.*)/,'<small>$1</small>')}</button>`).join('');
  $('len').innerHTML=[45,60].map(v=>`<button data-v="${v}" aria-pressed="${v===S.len}">${total(p,v)} min</button>`).join('');
- const m=['warm','lift','cool'].map(q=>mins(l,q));$('tl').innerHTML=m.map((v,i)=>`<span class="${'abc'[i]}" style="flex:${v}">${v} min</span>`).join('');
- $('est').textContent='Warm-up, workout and cool-down, with rests at the set tempo.';
- $('list').innerHTML=[['warm','Warm-up'],['lift','Workout'],['cool','Cool-down']].map(([q,t])=>{const r=l.filter(s=>s.ph===q).map(s=>s.pair?`<div class="pair"><p>Combo, ${s.n} rounds: no rest between the two</p>${s.pair.map(x=>row(x,q,s)).join('')}</div>`:row(s.x,q,s)).join('');return q==='lift'?`<h2>${t}</h2><p class="mute">Tap an exercise for its posture guide.</p>${r}`:`<details><summary>${t}</summary><div class="in">${r}</div></details>`}).join('');
+ const m=['warm','lift','cool','flow'].map(q=>mins(l,q));$('tl').innerHTML=m.map((v,i)=>!v?'':`<span class="${'abce'[i]}" style="flex:${v}">${v} min</span>`).join('');
+ $('est').textContent=pl.soft?'Follow the figure and the breath. Left plus right counts as one 遍.':'Warm-up, workout and cool-down, with rests at the set tempo.';
+ $('list').innerHTML=[['warm','Warm-up'],['lift','Workout'],['flow','动作'],['cool','Cool-down']].map(([q,t])=>{if(!l.some(s=>s.ph===q))return'';const r=l.filter(s=>s.ph===q).map(s=>s.pair?`<div class="pair"><p>Combo, ${s.n} rounds: no rest between the two</p>${s.pair.map(x=>row(x,q,s)).join('')}</div>`:row(s.x,q,s)).join('');return q==='lift'||q==='flow'?`<h2>${t}</h2><p class="mute">Tap an exercise for its posture guide.</p>${r}`:`<details><summary>${t}</summary><div class="in">${r}</div></details>`}).join('');
  week(L);check(L);
- $('hist').innerHTML=L.length?[...L].reverse().slice(0,40).map(h=>`<details><summary>${fmt(h.start)}, ${PLANS[h.plan].n.split(':')[0]}, ${Math.max(1,Math.round((h.end-h.start)/6e4))} min</summary><div class="in">${Object.entries(h.log).map(([x,s])=>`<p><b>${esc(X[x].n)}</b><br>${s.map(q=>(q.w?q.w+' kg × ':'')+q.r+(X[x].k==='hold'?' s':'')).join(', ')}</p>`).join('')||'<p>No strength sets logged.</p>'}<button class="line" data-del="${esc(h.id)}">Delete</button></div></details>`).join(''):'<p class="mute">Nothing yet. Each workout you finish is listed here, and it sets your weights for next time.</p>';
+ $('hist').innerHTML=L.length?[...L].reverse().slice(0,40).map(h=>`<details><summary>${fmt(h.start)}, ${PLANS[h.plan].n.split(':')[0]}, ${Math.max(1,Math.round((h.end-h.start)/6e4))} min</summary><div class="in">${Object.entries(h.log).map(([x,s])=>`<p><b>${esc(X[x].n)}</b><br>${s.map(q=>(q.w?q.w+' kg × ':'')+q.r+(X[x].k==='hold'?' s':'')).join(', ')}</p>`).join('')||`<p>${PLANS[h.plan].soft?'柔功 session.':'No strength sets logged.'}</p>`}<button class="line" data-del="${esc(h.id)}">Delete</button></div></details>`).join(''):'<p class="mute">Nothing yet. Each workout you finish is listed here, and it sets your weights for next time.</p>';
  $('pull').value=S.pull;$('inc').value=S.inc;$('prog').value=S.prog;$('style').value=S.style;$('mix').value=S.mix;$('rev').textContent='Plans last reviewed: '+REVIEW+'.';$('low').value=S.low;$('voice').checked=S.voice;$('beep').checked=S.beep}
 const save=()=>{put('set',S);home()};
 $('cat').onclick=e=>{const v=e.target.dataset.v;if(v&&v!==PLANS[plan].g){pick=Object.keys(PLANS).find(k=>PLANS[k].g===v);home()}};
 $('plans').onclick=e=>{const b=e.target.closest('[data-v]');if(b){pick=b.dataset.v;home()}};
+$('soft').onclick=e=>{pick=e.target.dataset.v;home();scrollTo(0,0)};
 $('len').onclick=e=>{if(e.target.dataset.v){S.len=+e.target.dataset.v;save()}};
 $('pull').onchange=e=>{S.pull=e.target.value;save()};$('inc').onchange=e=>{S.inc=+e.target.value;save()};
 $('style').onchange=e=>{S.style=e.target.value;newBlock()};$('mix').onchange=e=>{S.mix=+e.target.value;newBlock()};$('fresh').onclick=()=>{S.mix=(S.mix+1)%MIXES.length;newBlock();$('blk').scrollIntoView({block:'center'})};
 $('prog').onchange=e=>{S.prog=e.target.value;pick=null;save()};
 $('low').onchange=e=>{S.low=+e.target.value;save()};
-$('list').onclick=e=>{const x=e.target.closest('[data-x]')?.dataset.x;if(!x)return;$('fgb').innerHTML=(X[x].pts?posture(x):pic(x))+guide(x);$('fg').showModal();$('fg').scrollTop=0};$('fgx').onclick=()=>$('fg').close();
+$('list').onclick=e=>{const x=e.target.closest('[data-x]')?.dataset.x;if(!x)return;$('fgb').innerHTML=(X[x].kf?figs(x):X[x].pts?posture(x):pic(x))+guide(x);$('fg').showModal();$('fg').scrollTop=0};$('fgx').onclick=()=>$('fg').close();
 $('voice').onchange=e=>{S.voice=e.target.checked;save()};$('beep').onchange=e=>{S.beep=e.target.checked;save()};
 $('hist').onclick=e=>{const b=e.target.closest('[data-del]');if(!b)return;if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Tap again to delete';return}const h=H.find(q=>q.id===b.dataset.del);h.del=true;h.log={};put('hist',H);push(h);home()};
 $('exp').onclick=async()=>{const t=JSON.stringify(live());$('bk').value=t;try{await navigator.clipboard.writeText(t);$('bkm').textContent='Copied.'}catch{$('bk').select();$('bkm').textContent='Select the text above and copy it.'}};
 $('imp').onclick=()=>{try{const l=JSON.parse($('bk').value);if(!Array.isArray(l))throw 0;const n=live().length;merge(l);H.forEach(push);home();$('bkm').textContent=`Added ${live().length-n} workouts.`}catch{$('bkm').textContent='That text is not a backup from this app.'}};
 /* ---------- sound, voice, screen ---------- */
 let ac,lock;const tone=(f=880,d=.18)=>{if(!S.beep)return;try{ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(.35,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch{}};
-const buzz=()=>{try{navigator.vibrate?.([200,80,200])}catch{}},say=t=>{if(!S.voice)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';speechSynthesis.speak(u)}catch{}};
+const buzz=()=>{try{navigator.vibrate?.([200,80,200])}catch{}},say=t=>{if(!S.voice)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);if(/[\u4e00-\u9fff]/.test(t)){u.lang='zh-CN';u.rate=.9}else u.lang='en-US';speechSynthesis.speak(u)}catch{}};
 const wake=async()=>{try{if(A&&!document.hidden)lock=await navigator.wakeLock?.request('screen')}catch{}};document.addEventListener('visibilitychange',()=>{wake();if(document.hidden&&A?.st==='lift'&&A.left==null){A.left=1;A.el=el();keep();draw()}});
 /* ---------- session. A: {start,plan,len,steps,i,st,end,left,log,wu,v,fm}
    st: ready > work (timed moves); form > set > pos > lift or hold > rest (strength); done ---------- */
@@ -118,7 +123,7 @@ const cur=()=>A.steps[A.i],keep=()=>put('act',A),snap=()=>{back.push(JSON.string
 const timer=s=>{A.end=Date.now()+s*1000;A.tot=s;A.left=null},left=()=>A.left??Math.max(0,(A.end-Date.now())/1000);
 const isWu=x=>X[x].wu&&!A.wu[x]&&cur()?.pair?.[1]!==x,reps=x=>isWu(x)?WU:Math.max(1,Math.round(A.v[x].r));
 function enter(){const s=cur();if(!s){A.st='done';A.end=Date.now();keep();say('Workout complete. Well done.');return draw()}
- if(s.s){A.st='ready';timer(READY);say('Next, '+X[s.x].n+'. '+X[s.x].c[0]);keep();draw()}else toSet()}
+ if(s.s){A.st='ready';timer(READY);say(X[s.x].kf?'下一式，'+X[s.x].zh+'。'+X[s.x].c[0]:'Next, '+X[s.x].n+'. '+X[s.x].c[0]);keep();draw()}else toSet()}
 function toSet(){const s=cur(),e=X[s.x];A.v[s.x]??=(({w,r})=>({w,r}))(sug(s.x,s.n));A.left=null;
  if(!A.fm[s.x]){A.fm[s.x]=1;A.st='form';say(e.n+'. Check your posture. '+e.pts.map(p=>p[2]).join('. '))}else A.st='set';keep();draw()}
 const next=()=>{A.i++;enter()};
@@ -148,19 +153,26 @@ function tick(){if(!A||$('play').hidden)return;const t=Math.floor(((A.st==='done
  if(A.left!=null)return;if(A.st==='lift')return pace();if(!['ready','work','pos','hold','rest'].includes(A.st))return;
  const l=left(),n=Math.ceil(l),b=$('big');if(b)b.textContent=mmss(n);const s=cur(),e=X[s.x],q=A.tot-l;
  if(A.st==='work'){if(s.b&&!A.sw&&l<=A.tot/2){A.sw=1;tone(660,.3);buzz();say('Switch sides');$('sw').textContent='Now the other side'}
-  if(e.pc){const b=Math.floor(q/e.pc);if(b!==key){key=b;if(n>3)tone(b%2?520:430,.05)}}else{const c=q%10,i=c<4;$('brt').textContent=i?`Breathe in, ${Math.ceil(4-c)}`:`Breathe out, ${Math.ceil(10-c)}`}}
+  if(e.kf){const p=FIG.at(s.x,q),r=Math.min(s.n,Math.floor(q/e.one)+1),id=r+'.'+p.i;$('fw').textContent=p.w;$('fb').textContent=(p.br==='in'?'吸气 ':p.br==='out'?'呼气 ':'停 ')+p.left;$('fr').textContent=`第 ${r} 遍，共 ${s.n} 遍${e.mir?p.half?'，另一边':'，第一边':''}`;if(id!==key){key=id;tone(p.br==='in'?520:p.br==='out'?390:450,.12);say(p.w+(r===1&&p.br?p.br==='in'?'，吸气':'，呼气':''))}}
+  else if(e.pc){const b=Math.floor(q/e.pc);if(b!==key){key=b;if(n>3)tone(b%2?520:430,.05)}}else{const c=q%10,i=c<4;$('brt').textContent=i?`Breathe in, ${Math.ceil(4-c)}`:`Breathe out, ${Math.ceil(10-c)}`}}
  if(A.st==='hold'){const i=Math.floor(q/8)%3;if(i!==key){key=i;$('tip').textContent=e.pts[i][2];if(q>2)say(e.pts[i][2])}}
  if(n!==A.n){A.n=n;if(n<=3&&n>0)tone(600,.1)}
- if(l<=0){tone(990,.4);buzz();if(A.st==='ready'){snap();A.st='work';A.sw=0;key='';timer(s.s);say('Go');keep();draw()}else if(A.st==='work'){snap();next()}else if(A.st==='pos')begin();else if(A.st==='hold')logSet(A.tot);else{snap();say('Next set');toSet()}}}
+ if(l<=0){tone(990,.4);buzz();if(A.st==='ready'){snap();A.st='work';A.sw=0;key='';timer(s.s);if(!X[s.x].kf)say('Go');keep();draw()}else if(A.st==='work'){snap();next()}else if(A.st==='pos')begin();else if(A.st==='hold')logSet(A.tot);else{snap();say('Next set');toSet()}}}
 setInterval(tick,100);
+/* moving figures: in a session they follow the timer, elsewhere they loop */
+const calm=matchMedia('(prefers-reduced-motion:reduce)');let ff=0;
+const film=t=>{requestAnimationFrame(film);if(t-ff<33||document.hidden)return;ff=t;document.querySelectorAll('[data-fig]').forEach(d=>{if(!d.offsetParent)return;const x=d.dataset.fig,run=A&&A.st==='work'&&d.closest('#play');if(calm.matches&&!run)return;const u=run?Math.max(0,A.tot-left()):t/1000;d.innerHTML=FIG.svg(x,calm.matches?u-u%1:u)})};
+requestAnimationFrame(film);
 function draw(){const P=$('play'),s=cur();$('home').hidden=true;P.hidden=false;
  P.dataset.p=A.st==='rest'?'rest':A.st==='done'?'cool':s.ph;$('undo').style.visibility=back.length?'':'hidden';
- $('prog').innerHTML=A.steps.map((_,i)=>`<i class="${i<A.i?'d':''}"></i>`).join('');const M=$('mid'),B=$('act');M.scrollTop=0;
+ $('bar').innerHTML=A.steps.map((_,i)=>`<i class="${i<A.i?'d':''}"></i>`).join('');const M=$('mid'),B=$('act');M.scrollTop=0;
  const btn=(a,t,m)=>`<button${m?' class="m"':''} data-a="${a}">${t}</button>`;
- if(A.st==='done'){const n=Object.values(A.log).reduce((a,l)=>a+l.length,0);M.innerHTML=`<div class="txt"><h1>Workout complete</h1><p class="num big">${Math.max(1,Math.round((A.end-A.start)/6e4))} min</p><p>${n} strength sets logged.</p>${Object.entries(A.log).map(([x,l])=>`<p style="margin-top:10px"><b>${esc(X[x].n)}</b><br>${l.map(q=>(q.w?q.w+' kg × ':'')+q.r+(X[x].k==='hold'?' s':'')).join(', ')}</p>`).join('')}</div>`;
+ if(A.st==='done'){const n=Object.values(A.log).reduce((a,l)=>a+l.length,0);M.innerHTML=`<div class="txt"><h1>Workout complete</h1><p class="num big">${Math.max(1,Math.round((A.end-A.start)/6e4))} min</p><p>${PLANS[A.plan].soft?PLANS[A.plan].n.split(':')[0]+' 完成。慢慢走动一两分钟再坐下。':n+' strength sets logged.'}</p>${Object.entries(A.log).map(([x,l])=>`<p style="margin-top:10px"><b>${esc(X[x].n)}</b><br>${l.map(q=>(q.w?q.w+' kg × ':'')+q.r+(X[x].k==='hold'?' s':'')).join(', ')}</p>`).join('')}</div>`;
   B.innerHTML=btn('save','Save workout',1);return tick()}
  const e=X[s.x],done=A.log[s.x]||[],wu=!s.s&&isWu(s.x),hold=e.k==='hold',v=A.v[s.x]||sug(s.x,s.n),num=`<p class="num big" id="big">${mmss(Math.ceil(left()))}</p>`,sets=wu?'Warm-up set':`Set ${done.length+1} of ${s.n}`;
- if(s.s){M.innerHTML=pic(s.x)+`<div class="txt"><h1>${esc(e.n)}</h1>${num}<p class="sug" id="sw">${A.left!=null?'Paused':A.st==='ready'?'Get into position':s.b?(A.sw?'Now the other side':'First side, switch halfway'):'Go'}</p><p class="pc" id="brt">${e.pace||'Slow breaths: 4 in, 6 out'}</p>${ul(e.c)}</div>`;
+ if(e.kf){M.innerHTML=figs(s.x)+`<div class="txt"><p class="sug" id="fr">${A.left!=null?'Paused':A.st==='ready'?`Get ready: ${s.n} 遍`:''}</p><h1 id="fw">${A.st==='ready'?esc(e.n):''}</h1>${A.st==='ready'?num:'<p class="num fb" id="fb"></p><p class="mute2"><span id="big"></span> left, '+esc(e.n)+'</p>'}${ul(e.c)}<p style="margin-top:8px"><b>避免：</b>${e.avoid}</p></div>`;
+  B.innerHTML=(A.st==='ready'?btn('now','Start now',1):btn('pause',A.left!=null?'Resume':'Pause',1))+`<div>${btn('skip','Skip this one')}</div>`}
+ else if(s.s){M.innerHTML=pic(s.x)+`<div class="txt"><h1>${esc(e.n)}</h1>${num}<p class="sug" id="sw">${A.left!=null?'Paused':A.st==='ready'?'Get into position':s.b?(A.sw?'Now the other side':'First side, switch halfway'):'Go'}</p><p class="pc" id="brt">${e.pace||'Slow breaths: 4 in, 6 out'}</p>${ul(e.c)}</div>`;
   B.innerHTML=(A.st==='ready'?btn('now','Start now',1):btn('pause',A.left!=null?'Resume':'Pause',1))+`<div>${btn('skip','Skip this one')}</div>`}
  else if(A.st==='rest'){const l=A.last&&A.log[A.last]?.at(-1),lh=l&&X[A.last].k==='hold',nw=!A.fm[s.x];
   M.innerHTML=`<div class="txt"><h1>${A.chg?'Change over':'Rest'}</h1>${num}${l?`<div class="steps">${st('f',l.r,`Last set, ${lh?'seconds held':'reps done'}`)}</div>`:''}<p class="sug">Next: ${esc(e.n)}, ${sets.toLowerCase()}${unit(s.x)&&!wu?`, ${v.w} ${unit(s.x)}`:''}</p></div>${posture(s.x)}<div class="txt">${nw?points(s.x):`<p><b>Watch for:</b> ${esc(e.bad[done.length%3].toLowerCase())}</p>`}</div>`;
@@ -198,7 +210,7 @@ $('act').onclick=e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(!a)retur
 $('undo').onclick=()=>{if(!back.length)return;const t=A.start;let p=JSON.parse(back.pop());p.start=t;A=p;if(['pos','lift','hold'].includes(A.st)){A.st='set';A.left=null}else if(['ready','work','rest'].includes(A.st)&&left()<3)timer(A.tot);key='';keep();draw()};
 function finish(){const h=clean({start:A.start,end:A.st==='done'?A.end:Date.now(),plan:A.plan,len:A.len,log:A.log});H.push(h);put('hist',H);push(h);stop()}
 function stop(){A=null;back=[];pick=null;put('act',null);try{lock?.release();speechSynthesis.cancel()}catch{}home();scrollTo(0,0)}
-$('quit').onclick=()=>{const n=Object.values(A.log).reduce((a,l)=>a+l.length,0);$('dlgt').textContent=n?`You have logged ${n} sets. Saving keeps them in your history.`:'You have not logged any strength sets yet.';$('dsave').hidden=!n;$('dlg').showModal()};
+$('quit').onclick=()=>{const n=Object.values(A.log).reduce((a,l)=>a+l.length,0);$('dlgt').textContent=n?`You have logged ${n} sets. Saving keeps them in your history.`:'You have not logged any strength sets yet.';const sf=PLANS[A.plan].soft&&A.i>1;if(sf)$('dlgt').textContent='Save this 柔功 session to your history?';$('dsave').hidden=!n&&!sf;$('dlg').showModal()};
 $('dgo').onclick=()=>$('dlg').close();$('dsave').onclick=()=>{$('dlg').close();finish()};$('ddrop').onclick=()=>{$('dlg').close();stop()};
 $('start').onclick=()=>{const p=plan;A={start:Date.now(),plan:p,len:S.len,steps:steps(p,S.len),i:0,log:{},wu:{},v:{},fm:{}};back=[];tone(700,.08);wake();enter()};
 if(A&&Date.now()-A.start<144e5){A.fm??={};if(['pos','lift','hold'].includes(A.st)){A.st='set';A.left=null}draw();wake()}else{if(A&&Object.keys(A.log||{}).length){A.end=Date.now();H.push(clean({...A,end:A.start+36e5}));put('hist',H)}A=null;put('act',null);home()}

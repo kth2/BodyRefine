@@ -1,7 +1,7 @@
 """Run after changing any file: rewrites sw.js so phones fetch the new version."""
 import hashlib,json,os
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..'))
-F=['index.html','style.css','exercises.js','app.js','manifest.webmanifest','icon-192.png','icon-512.png']+['img/'+f for f in sorted(os.listdir('img'))]
+F=['index.html','style.css','exercises.js','flow.js','app.js','manifest.webmanifest','icon-192.png','icon-512.png']+['img/'+f for f in sorted(os.listdir('img'))]
 v=hashlib.sha1(b''.join(open(f,'rb').read() for f in F)).hexdigest()[:8]
 open('sw.js','w').write("""// Made by tools/build.py. Do not edit.
 const V='bodyrefine-%s',F=%s;
