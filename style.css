@@ -68,3 +68,6 @@ h3{margin:14px 0 2px;font-size:17px}button.row{width:100%;text-align:left;font-w
 #wk{list-style:none;padding:0;margin:12px 0 0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
 #wk li{text-align:center;padding:8px 0 9px;border-radius:8px;border:2px solid transparent;color:var(--mute);line-height:1.25;font-size:14px}#wk b{display:block;font-size:14px}#wk span{font-size:13px;white-space:nowrap}
 #wk .n{background:var(--yel);color:#1b1616;font-weight:600}#wk .o{background:none;border:2px dashed var(--mute);color:var(--ink)}#wk .d{background:var(--red);color:#fff;font-weight:600}#wk .now b{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:2px}
+/* is it working */
+#fresh{margin-top:12px;min-height:52px;font-size:17px}.setsh{margin-top:14px;font-weight:600}#sets{list-style:none;padding:0;margin:6px 0 8px}#sets li{display:grid;grid-template-columns:88px 1fr 28px;gap:10px;align-items:center;min-height:30px}
+#sets i{height:12px;border-radius:6px;background:var(--line);overflow:hidden}#sets i b{display:block;height:100%;background:var(--red)}#sets em{font-style:normal;font-weight:700;text-align:right}

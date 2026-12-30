@@ -4,6 +4,8 @@ A phone workout coach that runs offline: warm-up, dumbbell and pull-up strength 
 
 - **Plans:** full body (A, B), body part (chest, back, shoulders, arms, legs, core) and combo sets (push, pull, chest + back, biceps + triceps, shoulders + arms, legs + core), each in a shorter and a longer version.
 - **Weekly plan:** full body A and B in turn for 2 to 3 days a week, or push, pull, legs in turn. Missed days just move along.
+- **Styles and blocks:** build muscle, get stronger or save time. Every 6 weeks the app suggests a fresh mix of support exercises and keeps the main lifts.
+- **Is it working?** counts sets per muscle over 7 days and flags lifts that have stopped improving.
 - **Combos:** two exercises back to back, then rest.
 - **Posture:** every lift opens with three points numbered on the photo, how to get set, what to avoid and where you should feel it.
 - **Tempo:** paced sets count each rep (lower, hold, lift), with breathing cues, beeps and a voice. The photo moves with the count.
@@ -14,6 +16,12 @@ A phone workout coach that runs offline: warm-up, dumbbell and pull-up strength 
 1. In this repo, open Settings > Pages. Under "Deploy from a branch", choose `main` and `/ (root)`, then Save.
 2. After a minute or two, open the Pages address in Chrome on your phone.
 3. Menu > Add to Home screen.
+
+## Keep the plans up to date
+
+Edit `exercises.js` only: `PLANS` (exercises and sets), `STYLES` (rep ranges and rests), `MIXES` (swaps for each block) and `TARGET`. After checking them against current guidance, update `REVIEW`, then run `tools/build.py`. Keep the short names of existing exercises, because saved history uses them.
+
+Current basis: [ACSM 2026 position stand](https://acsm.org/resistance-training-guidelines-update-2026/) and [a 2022 review of exercise variation](https://pubmed.ncbi.nlm.nih.gov/35438660/).
 
 ## Change it
 

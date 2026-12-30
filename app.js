@@ -4,7 +4,7 @@ const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#
 const READY=10,POS=8,SWAP=8,WU=8,CHG=12;
 /* ---------- storage: this browser, plus the artifact's own database when there is one ---------- */
 const mem={},get=(k,d)=>{try{const v=localStorage.getItem('gym.'+k);return v?JSON.parse(v):d}catch{return mem[k]??d}},put=(k,v)=>{mem[k]=v;try{localStorage.setItem('gym.'+k,JSON.stringify(v))}catch{}};
-let S={pull:'as',inc:2.5,low:3,prog:'fb',voice:true,beep:true,len:45,...get('set',{})},H=get('hist',[]),A=get('act',null),pick=null,db=null,back=[];
+let S={pull:'as',inc:2.5,low:2,style:'muscle',mix:0,blk:0,prog:'fb',voice:true,beep:true,len:45,...get('set',{})},H=get('hist',[]),A=get('act',null),pick=null,db=null,back=[];
 const live=()=>H.filter(h=>!h.del).sort((a,b)=>a.start-b.start);
 const clean=h=>{const o={id:'s'+(+h.start||0),start:+h.start||0,end:+h.end||0,plan:Object.hasOwn(PLANS,h.plan)?h.plan:'A',len:+h.len===60?60:45,log:{}};if(h.del)o.del=true;for(const x in h.log||{})if(Object.hasOwn(X,x)&&Array.isArray(h.log[x]))o.log[x]=h.log[x].map(s=>({w:+s.w||0,r:+s.r||0}));return o};
 const merge=l=>{for(const r of l){const h=clean(r);if(!h.start)continue;const i=H.findIndex(q=>q.id===h.id);if(i<0)H.push(h);else if(h.del)H[i]=h}put('hist',H)};
@@ -13,7 +13,17 @@ const push=h=>db&&db.doc('sessions/'+h.id).set(h).catch(()=>{});
  if(first&&!s.metadata?.fromCache){first=false;const by=new Map(got.map(h=>[h.id,h]));H.forEach(h=>{const g=by.get(h.id);if(!g||(dead.has(h.id)&&!g.del))push(h)})}if(!A)home()},()=>{})}catch{}})();
 /* ---------- plan and time ---------- */
 const rx=x=>x==='pull'||x==='chin'?x+'_'+S.pull:x;
-const steps=(p,l)=>{const q=PLANS[p],t=ph=>([x,s,b])=>({ph,x,s,b});return[...WARM[q.w].map(t('warm')),...q[l===60?'l':'s'].map(([x,n])=>Array.isArray(x)?{ph:'lift',x:rx(x[0]),pair:x.map(rx),n}:{ph:'lift',x:rx(x),n}),...COOL[q.w].map(t('cool'))]};
+/* style: rewrite the main lifts from their base values */
+const BASE=JSON.parse(JSON.stringify(X));
+function style(){const t=STYLES[S.style]||STYLES.muscle;for(const x in X){const b=BASE[x],e=X[x];if(!b.rest)continue;const m=MAIN.includes(x);e.lo=m&&t.lo||b.lo;e.hi=m&&t.hi||b.hi;e.rest=m&&t.rest||Math.round(b.rest*(t.cut||1)/5)*5}}
+/* mix: swap support exercises, never one that the plan already has */
+function lifts(p,l){const q=PLANS[p][l===60?'l':'s'],M=MIXES[S.mix]||{},used=new Set(q.flatMap(([x])=>x)),sw={};
+ for(const x of [...used])if(M[x]&&!used.has(M[x])){sw[x]=M[x];used.add(M[x])}
+ let r=q.map(([x,n])=>[Array.isArray(x)?x.map(y=>sw[y]||y):sw[x]||x,n]);
+ if(STYLES[S.style]?.pair){const o=[];for(const a of r){const z=o[o.length-1],free=([x])=>!Array.isArray(x)&&x!=='pull'&&x!=='chin';if(z&&free(z)&&free(a)&&z[1]===a[1]&&!X[a[0]].wu&&(MUSCLE[z[0]]||0)!==(MUSCLE[a[0]]||1))o[o.length-1]=[[z[0],a[0]],a[1]];else o.push(a)}r=o}
+ return r}
+const steps=(p,l)=>{const q=PLANS[p],t=ph=>([x,s,b])=>({ph,x,s,b});return[...WARM[q.w].map(t('warm')),...lifts(p,l).map(([x,n])=>Array.isArray(x)?{ph:'lift',x:rx(x[0]),pair:x.map(rx),n}:{ph:'lift',x:rx(x),n}),...COOL[q.w].map(t('cool'))]};
+style();
 const restOf=s=>s.pair?Math.max(...s.pair.map(x=>X[x].rest)):X[s.x].rest;
 const phases=e=>{const t=e.t,dn=[t.a,+S.low,'b'],up=[t.b,1,'t'],F=t.end,O=1-F,a=t.up?up:dn,b=t.up?dn:up,br=q=>q===up?'Breathe out':'Breathe in';
  return[{w:a[0],s:a[1],f:F,at:a[2],br:br(a)},{w:t.up?'Squeeze':'Hold',s:t.h,f:F,at:a[2],br:'Stay tight'},{w:b[0],s:b[1],f:O,at:b[2],br:br(b)}].concat(t.z?[{w:'Reset',s:t.z,f:O,at:b[2],br:''}]:[])};
@@ -52,6 +62,20 @@ function week(L){const now=day(Date.now()),mon=addDay(now,-((new Date(now).getDa
  $('wk').innerHTML=days.map(d=>{const p=d.done||d.plan,w=new Date(d.t).toLocaleDateString('en-GB',{weekday:'short'});return`<li class="${d.done?'d':d.plan?d.opt?'n o':'n':''}${d.t===now?' now':''}"${d.t===now?' aria-current="date"':''}><b>${w}</b><span>${p?short(p):'Rest'}</span></li>`}).join('');
  const nx=PLANS[nextPlan(L)].n.split(':')[0],wd=first===now?'today':new Date(first).toLocaleDateString('en-GB',{weekday:'long'});
  $('wkt').textContent=n>=3?`${n} days done. Great week, now recover. Next up: ${nx}.`:n===2?`2 days done, target met. A third day is a bonus: ${nx}, from ${wd}.`:`${n} of 2 to 3 days done. Next: ${nx}, ${wd}.`}
+/* is it working? sets per muscle in the last 7 days, block week, and lifts that have stopped moving */
+const base=x=>x.replace(/_(as|bw|pd)$/,'');
+function check(L){
+ if(!S.blk&&L.length){S.blk=L[0].start;put('set',S)}
+ const wk=S.blk?Math.floor((day(Date.now())-day(S.blk))/6048e5)+1:1,due=wk>BLOCK_WEEKS;
+ const c={Legs:0,Back:0,Chest:0,Shoulders:0,Biceps:0,Triceps:0},from=addDay(day(Date.now()),-6);
+ for(const h of L)if(h.start>=from)for(const x in h.log){const m=MUSCLE[base(x)];if(m)c[m]+=h.log[x].length}
+ $('sets').innerHTML=Object.entries(c).map(([m,n])=>`<li><span>${m}</span><i><b style="width:${Math.min(100,n/TARGET*100)}%"></b></i><em>${n}</em></li>`).join('');
+ const score=(x,s)=>Math.max(...s.map(q=>X[x].k==='as'?q.r-q.w*2:X[x].k==='bw'||X[x].k==='hold'?q.r:q.w*(1+q.r/30)));
+ const stuck=[...new Set(L.flatMap(h=>Object.keys(h.log)))].filter(x=>{const v=L.filter(h=>h.log[x]?.length&&h.start>=S.blk).map(h=>score(x,h.log[x]));return X[x].k!=='hold'&&v.length>=4&&Math.max(...v.slice(-3))<=Math.max(...v.slice(0,-3))}).map(x=>X[x].n.toLowerCase());
+ $('blk').textContent=`${STYLES[S.style].n}, exercise mix ${S.mix+1}. ${due?`You have done ${wk-1} weeks. Time for a fresh block: same main lifts, new support exercises.`:`Week ${wk} of ${BLOCK_WEEKS}.`}`;
+ $('stuck').textContent=stuck.length?`No progress in your last 3 sessions: ${stuck.join(', ')}. Check sleep and form first, then go down one step in weight and build back up, or start a fresh block.`:'';
+ $('fresh').hidden=!(due||stuck.length)}
+const newBlock=()=>{S.blk=Date.now();style();save()};
 const row=(x,q,s)=>{const e=X[x];return`<button class="row" data-x="${x}"><img loading="lazy" src="${src(x,(e.f||[1])[0])}" alt=""><div><b>${esc(e.n)}</b>${q==='lift'&&unit(x)?`<small>${sug(x,s.n).w} ${unit(x)}</small>`:s.b?'<small>Both sides</small>':''}</div><div class="r">${s.s?s.s+' s':e.k==='hold'?s.n+' × '+e.s+' s':s.n+' × '+e.lo+'–'+e.hi}${e.side?'<br><small>each side</small>':''}</div></button>`};
 const cap=t=>t[0].toUpperCase()+t.slice(1);
 function home(){
@@ -67,14 +91,15 @@ function home(){
  const m=['warm','lift','cool'].map(q=>mins(l,q));$('tl').innerHTML=m.map((v,i)=>`<span class="${'abc'[i]}" style="flex:${v}">${v} min</span>`).join('');
  $('est').textContent='Warm-up, workout and cool-down, with rests at the set tempo.';
  $('list').innerHTML=[['warm','Warm-up'],['lift','Workout'],['cool','Cool-down']].map(([q,t])=>{const r=l.filter(s=>s.ph===q).map(s=>s.pair?`<div class="pair"><p>Combo, ${s.n} rounds: no rest between the two</p>${s.pair.map(x=>row(x,q,s)).join('')}</div>`:row(s.x,q,s)).join('');return q==='lift'?`<h2>${t}</h2><p class="mute">Tap an exercise for its posture guide.</p>${r}`:`<details><summary>${t}</summary><div class="in">${r}</div></details>`}).join('');
- week(L);
+ week(L);check(L);
  $('hist').innerHTML=L.length?[...L].reverse().slice(0,40).map(h=>`<details><summary>${fmt(h.start)}, ${PLANS[h.plan].n.split(':')[0]}, ${Math.max(1,Math.round((h.end-h.start)/6e4))} min</summary><div class="in">${Object.entries(h.log).map(([x,s])=>`<p><b>${esc(X[x].n)}</b><br>${s.map(q=>(q.w?q.w+' kg × ':'')+q.r+(X[x].k==='hold'?' s':'')).join(', ')}</p>`).join('')||'<p>No strength sets logged.</p>'}<button class="line" data-del="${esc(h.id)}">Delete</button></div></details>`).join(''):'<p class="mute">Nothing yet. Each workout you finish is listed here, and it sets your weights for next time.</p>';
- $('pull').value=S.pull;$('inc').value=S.inc;$('prog').value=S.prog;$('low').value=S.low;$('voice').checked=S.voice;$('beep').checked=S.beep}
+ $('pull').value=S.pull;$('inc').value=S.inc;$('prog').value=S.prog;$('style').value=S.style;$('mix').value=S.mix;$('rev').textContent='Plans last reviewed: '+REVIEW+'.';$('low').value=S.low;$('voice').checked=S.voice;$('beep').checked=S.beep}
 const save=()=>{put('set',S);home()};
 $('cat').onclick=e=>{const v=e.target.dataset.v;if(v&&v!==PLANS[plan].g){pick=Object.keys(PLANS).find(k=>PLANS[k].g===v);home()}};
 $('plans').onclick=e=>{const b=e.target.closest('[data-v]');if(b){pick=b.dataset.v;home()}};
 $('len').onclick=e=>{if(e.target.dataset.v){S.len=+e.target.dataset.v;save()}};
 $('pull').onchange=e=>{S.pull=e.target.value;save()};$('inc').onchange=e=>{S.inc=+e.target.value;save()};
+$('style').onchange=e=>{S.style=e.target.value;newBlock()};$('mix').onchange=e=>{S.mix=+e.target.value;newBlock()};$('fresh').onclick=()=>{S.mix=(S.mix+1)%MIXES.length;newBlock();$('blk').scrollIntoView({block:'center'})};
 $('prog').onchange=e=>{S.prog=e.target.value;pick=null;save()};
 $('low').onchange=e=>{S.low=+e.target.value;save()};
 $('list').onclick=e=>{const x=e.target.closest('[data-x]')?.dataset.x;if(!x)return;$('fgb').innerHTML=(X[x].pts?posture(x):pic(x))+guide(x);$('fg').showModal();$('fg').scrollTop=0};$('fgx').onclick=()=>$('fg').close();

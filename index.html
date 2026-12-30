@@ -19,6 +19,8 @@
  </div></div>
  <div class="w">
   <h2>This week</h2><p id="wkt"></p><ol id="wk"></ol>
+  <h2>Is it working?</h2><p id="blk"></p><p id="stuck" class="mute"></p><button class="go" id="fresh" hidden>Start a fresh block</button>
+  <p class="setsh">Sets per muscle, last 7 days. Aim for about 10.</p><ul id="sets"></ul><p class="mute">Presses also work your triceps, and rows and pull-ups your biceps, so those two can stay lower.</p>
   <div class="time" id="tl"></div>
   <p class="mute" id="est" style="margin-top:8px"></p>
   <div id="list"></div>
@@ -26,6 +28,10 @@
   <h2>Settings</h2>
   <label for="prog">Weekly plan</label>
   <select id="prog"><option value="fb">Full body A and B in turn: best for 2 to 3 days</option><option value="ppl">Push, pull, legs + core in turn: needs 3 days</option><option value="off">No weekly plan: I choose</option></select>
+  <label for="style">Training style</label>
+  <select id="style"><option value="muscle">Build muscle: mostly 8 to 12 reps</option><option value="strength">Get stronger: main lifts 5 to 8 heavy reps, long rests</option><option value="fast">Save time: shorter rests, extra combos where they fit</option></select>
+  <label for="mix">Exercise mix</label>
+  <select id="mix"><option value="0">Mix 1</option><option value="1">Mix 2</option><option value="2">Mix 3</option></select>
   <label for="pull">Pull-up machine</label>
   <select id="pull"><option value="as">Assisted: weight stack helps lift me</option><option value="bw">Plain bar: bodyweight</option><option value="pd">Lat pulldown: seated cable</option></select>
   <label for="inc">Dumbbell jump at my gym</label>
@@ -37,7 +43,8 @@
   <details><summary>Back up or move my history</summary><div class="in">
    <label for="bk" style="margin-top:0">Copy this text, or paste a backup here</label><textarea id="bk" rows="4"></textarea>
    <button class="line" id="exp">Copy my history</button><button class="line" id="imp">Load pasted backup</button><p id="bkm" class="mute" role="status"></p></div></details>
-  <p class="mute" style="padding-block:20px 40px">Stop if you feel sharp pain, dizziness or chest pain. If you have an injury or a medical condition, check with a doctor before starting. Exercise photos: free-exercise-db (public domain).</p>
+  <p class="mute" id="rev" style="padding-top:20px"></p>
+  <p class="mute" style="padding-block:8px 40px">Stop if you feel sharp pain, dizziness or chest pain. If you have an injury or a medical condition, check with a doctor before starting. Exercise photos: free-exercise-db (public domain).</p>
  </div>
 </main>
 <section id="play" hidden data-p="warm">

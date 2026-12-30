@@ -126,8 +126,8 @@ lower:[['ham',50,1],['quad',50,1],['hip',50,1],['child',40]]};
    s shorter, l longer: [move, sets]. A combo is [[first, second], rounds], done back to back. */
 const GROUPS={full:'Full body',part:'Body part',combo:'Combo sets'};
 const PLANS={
-A:{n:'Full body A',g:'full',m:['chest','back','legs','shoulders'],w:'full',next:'B',s:[['squat',3],['bench',3],['pull',3],['lat',2],['plank',2]],l:[['squat',3],['bench',3],['pull',3],['row',3],['lat',2],['curl',2],['plank',2]]},
-B:{n:'Full body B',g:'full',m:['shoulders','back','legs'],w:'full',next:'A',s:[['rdl',3],['press',3],['chin',3],['lunge',2],['bug',1]],l:[['rdl',3],['press',3],['chin',3],['lunge',2],['inc',2],['tri',2],['bug',2]]},
+A:{n:'Full body A',g:'full',m:['chest','back','legs','shoulders'],w:'full',next:'B',s:[['squat',3],[['bench','bor'],4],['pull',2],['plank',2]],l:[['squat',3],[['bench','bor'],4],['pull',3],['press',2],[['curl','tri'],2],['plank',2]]},
+B:{n:'Full body B',g:'full',m:['chest','back','legs','shoulders'],w:'full',next:'A',s:[['rdl',3],['chin',3],[['inc','lat'],4],['lunge',2]],l:[['rdl',4],['chin',3],[['inc','lat'],4],['lunge',2],[['bcurl','cgp'],2],['bug',2]]},
 chest:{n:'Chest',g:'part',m:['chest'],w:'upper',next:'back',s:[['bench',4],['inc',4],['fly',3],['pushup',3]],l:[['bench',4],['inc',4],['fly',4],['cgp',3],['pushup',3]]},
 back:{n:'Back',g:'part',m:['back'],w:'upper',next:'legs',s:[['pull',4],['bor',4],['row',3],['shrug',2]],l:[['pull',4],['bor',4],['row',3],['rfly',3],['shrug',3]]},
 shoulders:{n:'Shoulders',g:'part',m:['shoulders'],w:'upper',next:'arms',s:[['press',4],['arn',3],['lat',4],['rfly',3]],l:[['press',4],['arn',4],['lat',4],['rfly',4],['shrug',3]]},
@@ -142,3 +142,12 @@ shoarm:{n:'Shoulders + arms',g:'combo',m:['shoulders','arms'],w:'upper',next:'le
 legcore:{n:'Legs + core',g:'combo',m:['legs','core'],w:'lower',next:'push',s:[['squat',3],[['rdl','crunch'],3],[['bridge','legr'],3]],l:[['squat',3],[['rdl','crunch'],3],[['lunge','plank'],3],[['calf','legr'],3]]}};
 /* Weekly programmes: plans done in turn. The third day of a week is optional. */
 const PROGS={fb:['A','B'],ppl:['push','pullday','legcore'],off:null};
+/* When the plans were last checked against research, and against what */
+const REVIEW='December 2026, against the 2026 ACSM resistance training position stand';
+/* Muscle each exercise mainly trains, for the weekly set count. TARGET is sets per muscle per week. */
+const TARGET=10,MUSCLE={squat:'Legs',rdl:'Legs',lunge:'Legs',plie:'Legs',bridge:'Legs',bench:'Chest',inc:'Chest',fly:'Chest',pushup:'Chest',pull:'Back',chin:'Back',row:'Back',bor:'Back',press:'Shoulders',arn:'Shoulders',lat:'Shoulders',rfly:'Shoulders',curl:'Biceps',bcurl:'Biceps',conc:'Biceps',tri:'Triceps',cgp:'Triceps',kick:'Triceps'};
+/* Training styles change the main lifts in every plan. pair: join neighbouring exercises into combos */
+const MAIN=['squat','bench','rdl','press','inc','bor','row','arn','pull_as','pull_pd','chin_as','chin_pd'];
+const STYLES={muscle:{n:'Build muscle'},strength:{n:'Get stronger',lo:5,hi:8,rest:120},fast:{n:'Save time',cut:.75,pair:1}};
+/* Exercise mixes: a new block swaps the support exercises and keeps the main lifts, so progress stays comparable */
+const BLOCK_WEEKS=6,MIXES=[{},{lat:'arn',curl:'conc',tri:'kick',bcurl:'curl',cgp:'tri',plank:'crunch',lunge:'plie',bug:'twist'},{lat:'rfly',curl:'bcurl',tri:'cgp',bcurl:'conc',cgp:'kick',plank:'legr',lunge:'bridge',bug:'crunch'}];
