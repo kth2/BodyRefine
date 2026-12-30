@@ -64,3 +64,7 @@ h3{margin:14px 0 2px;font-size:17px}button.row{width:100%;text-align:left;font-w
 #plans button{min-height:52px;padding:6px;background:#0003;color:#fff;line-height:1.2;font-size:16px}#plans [aria-pressed=true]{background:#fff;color:#1b1616}#plans small{display:block;font-size:13px;font-weight:600;margin-top:2px}
 .pair{border-left:0;background:light-dark(#fff3c4,#3a3216);border-radius:10px;padding:10px 12px 2px;margin-block:10px}.pair p{font-weight:700;font-size:15px}.pair .row:last-child{border:0}
 .hero .ph img{transform:none!important;object-position:50% 12%}.time span{min-width:52px}
+/* this week */
+#wk{list-style:none;padding:0;margin:12px 0 0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+#wk li{text-align:center;padding:8px 0 9px;border-radius:8px;border:2px solid transparent;color:var(--mute);line-height:1.25;font-size:14px}#wk b{display:block;font-size:14px}#wk span{font-size:13px;white-space:nowrap}
+#wk .n{background:var(--yel);color:#1b1616;font-weight:600}#wk .o{background:none;border:2px dashed var(--mute);color:var(--ink)}#wk .d{background:var(--red);color:#fff;font-weight:600}#wk .now b{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:2px}

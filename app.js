@@ -4,7 +4,7 @@ const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#
 const READY=10,POS=8,SWAP=8,WU=8,CHG=12;
 /* ---------- storage: this browser, plus the artifact's own database when there is one ---------- */
 const mem={},get=(k,d)=>{try{const v=localStorage.getItem('gym.'+k);return v?JSON.parse(v):d}catch{return mem[k]??d}},put=(k,v)=>{mem[k]=v;try{localStorage.setItem('gym.'+k,JSON.stringify(v))}catch{}};
-let S={pull:'as',inc:2.5,low:3,voice:true,beep:true,len:45,...get('set',{})},H=get('hist',[]),A=get('act',null),pick=null,db=null,back=[];
+let S={pull:'as',inc:2.5,low:3,prog:'fb',voice:true,beep:true,len:45,...get('set',{})},H=get('hist',[]),A=get('act',null),pick=null,db=null,back=[];
 const live=()=>H.filter(h=>!h.del).sort((a,b)=>a.start-b.start);
 const clean=h=>{const o={id:'s'+(+h.start||0),start:+h.start||0,end:+h.end||0,plan:Object.hasOwn(PLANS,h.plan)?h.plan:'A',len:+h.len===60?60:45,log:{}};if(h.del)o.del=true;for(const x in h.log||{})if(Object.hasOwn(X,x)&&Array.isArray(h.log[x]))o.log[x]=h.log[x].map(s=>({w:+s.w||0,r:+s.r||0}));return o};
 const merge=l=>{for(const r of l){const h=clean(r);if(!h.start)continue;const i=H.findIndex(q=>q.id===h.id);if(i<0)H.push(h);else if(h.del)H[i]=h}put('hist',H)};
@@ -41,11 +41,22 @@ const guide=x=>{const e=X[x];return e.pts?`<h1>${esc(e.n)}</h1>${points(x)}<h3>G
 const day=t=>{const d=new Date(t);d.setHours(0,0,0,0);return+d};
 const fmt=t=>new Date(t).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
 let plan='A';
+/* next plan in the programme, and the days left this week to do it (Monday to Sunday, one rest day between) */
+const seq=()=>PROGS[S.prog],addDay=(t,n)=>{const d=new Date(t);d.setDate(d.getDate()+n);return+d};
+const nextPlan=(L,skip=0)=>{const q=seq(),z=q&&L.filter(h=>q.includes(h.plan)).pop();return q?q[((z?q.indexOf(z.plan)+1:0)+skip)%q.length]:L.length?PLANS[L[L.length-1].plan].next:'A'};
+function week(L){const now=day(Date.now()),mon=addDay(now,-((new Date(now).getDay()+6)%7)),days=[...Array(7)].map((_,i)=>({t:addDay(mon,i)})),z=L[L.length-1];
+ for(const h of L){const d=days.find(d=>d.t===day(h.start));if(d)d.done=h.plan}
+ const n=days.filter(d=>d.done).length;let t=z?Math.max(now,addDay(day(z.start),2)):now,k=n;const first=t;
+ for(let i=0;seq()&&k<3;i++,k++,t=addDay(t,2)){const d=days.find(d=>d.t===t);if(!d)break;d.plan=nextPlan(L,i);d.opt=k>=2}
+ const short=p=>PLANS[p].n.split(':')[0].replace('Full body','Full').replace('Legs + core','Legs');
+ $('wk').innerHTML=days.map(d=>{const p=d.done||d.plan,w=new Date(d.t).toLocaleDateString('en-GB',{weekday:'short'});return`<li class="${d.done?'d':d.plan?d.opt?'n o':'n':''}${d.t===now?' now':''}"${d.t===now?' aria-current="date"':''}><b>${w}</b><span>${p?short(p):'Rest'}</span></li>`}).join('');
+ const nx=PLANS[nextPlan(L)].n.split(':')[0],wd=first===now?'today':new Date(first).toLocaleDateString('en-GB',{weekday:'long'});
+ $('wkt').textContent=n>=3?`${n} days done. Great week, now recover. Next up: ${nx}.`:n===2?`2 days done, target met. A third day is a bonus: ${nx}, from ${wd}.`:`${n} of 2 to 3 days done. Next: ${nx}, ${wd}.`}
 const row=(x,q,s)=>{const e=X[x];return`<button class="row" data-x="${x}"><img loading="lazy" src="${src(x,(e.f||[1])[0])}" alt=""><div><b>${esc(e.n)}</b>${q==='lift'&&unit(x)?`<small>${sug(x,s.n).w} ${unit(x)}</small>`:s.b?'<small>Both sides</small>':''}</div><div class="r">${s.s?s.s+' s':e.k==='hold'?s.n+' × '+e.s+' s':s.n+' × '+e.lo+'–'+e.hi}${e.side?'<br><small>each side</small>':''}</div></button>`};
 const cap=t=>t[0].toUpperCase()+t.slice(1);
 function home(){
  $('play').hidden=true;$('home').hidden=false;const L=live(),z=L[L.length-1],now=day(Date.now()),ago=h=>Math.round((now-day(h.start))/864e5);
- const p=plan=pick||(z?PLANS[z.plan].next:'A'),pl=PLANS[p],l=steps(p,S.len),wk=L.filter(h=>Date.now()-h.start<6048e5).length;
+ const p=plan=pick||nextPlan(L),pl=PLANS[p],l=steps(p,S.len),wk=L.filter(h=>Date.now()-h.start<6048e5).length;
  const tired=pl.m.filter(m=>L.some(h=>ago(h)<=1&&Object.keys(h.log).length&&PLANS[h.plan].m.includes(m))),lastP=L.filter(h=>h.plan===p).pop();
  $('ttl').textContent=pl.n;
  $('sub').textContent=tired.length?`You trained ${tired.join(' and ')} today or yesterday. Rest, or pick another area.`:!z?'Pick a plan. Aim for 2 to 4 days a week, and rest each area for a day.':lastP?`Last done ${ago(lastP)?ago(lastP)+(ago(lastP)===1?' day':' days')+' ago':'today'}. ${wk} workout${wk===1?'':'s'} in the past week.`:`First time on this plan. ${wk} workout${wk===1?'':'s'} in the past week.`;
@@ -56,13 +67,15 @@ function home(){
  const m=['warm','lift','cool'].map(q=>mins(l,q));$('tl').innerHTML=m.map((v,i)=>`<span class="${'abc'[i]}" style="flex:${v}">${v} min</span>`).join('');
  $('est').textContent='Warm-up, workout and cool-down, with rests at the set tempo.';
  $('list').innerHTML=[['warm','Warm-up'],['lift','Workout'],['cool','Cool-down']].map(([q,t])=>{const r=l.filter(s=>s.ph===q).map(s=>s.pair?`<div class="pair"><p>Combo, ${s.n} rounds: no rest between the two</p>${s.pair.map(x=>row(x,q,s)).join('')}</div>`:row(s.x,q,s)).join('');return q==='lift'?`<h2>${t}</h2><p class="mute">Tap an exercise for its posture guide.</p>${r}`:`<details><summary>${t}</summary><div class="in">${r}</div></details>`}).join('');
+ week(L);
  $('hist').innerHTML=L.length?[...L].reverse().slice(0,40).map(h=>`<details><summary>${fmt(h.start)}, ${PLANS[h.plan].n.split(':')[0]}, ${Math.max(1,Math.round((h.end-h.start)/6e4))} min</summary><div class="in">${Object.entries(h.log).map(([x,s])=>`<p><b>${esc(X[x].n)}</b><br>${s.map(q=>(q.w?q.w+' kg × ':'')+q.r+(X[x].k==='hold'?' s':'')).join(', ')}</p>`).join('')||'<p>No strength sets logged.</p>'}<button class="line" data-del="${esc(h.id)}">Delete</button></div></details>`).join(''):'<p class="mute">Nothing yet. Each workout you finish is listed here, and it sets your weights for next time.</p>';
- $('pull').value=S.pull;$('inc').value=S.inc;$('low').value=S.low;$('voice').checked=S.voice;$('beep').checked=S.beep}
+ $('pull').value=S.pull;$('inc').value=S.inc;$('prog').value=S.prog;$('low').value=S.low;$('voice').checked=S.voice;$('beep').checked=S.beep}
 const save=()=>{put('set',S);home()};
 $('cat').onclick=e=>{const v=e.target.dataset.v;if(v&&v!==PLANS[plan].g){pick=Object.keys(PLANS).find(k=>PLANS[k].g===v);home()}};
 $('plans').onclick=e=>{const b=e.target.closest('[data-v]');if(b){pick=b.dataset.v;home()}};
 $('len').onclick=e=>{if(e.target.dataset.v){S.len=+e.target.dataset.v;save()}};
 $('pull').onchange=e=>{S.pull=e.target.value;save()};$('inc').onchange=e=>{S.inc=+e.target.value;save()};
+$('prog').onchange=e=>{S.prog=e.target.value;pick=null;save()};
 $('low').onchange=e=>{S.low=+e.target.value;save()};
 $('list').onclick=e=>{const x=e.target.closest('[data-x]')?.dataset.x;if(!x)return;$('fgb').innerHTML=(X[x].pts?posture(x):pic(x))+guide(x);$('fg').showModal();$('fg').scrollTop=0};$('fgx').onclick=()=>$('fg').close();
 $('voice').onchange=e=>{S.voice=e.target.checked;save()};$('beep').onchange=e=>{S.beep=e.target.checked;save()};

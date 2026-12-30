@@ -140,3 +140,5 @@ chestback:{n:'Chest + back',g:'combo',m:['chest','back'],w:'upper',next:'legcore
 bitri:{n:'Biceps + triceps',g:'combo',m:['arms'],w:'upper',next:'chestback',s:[[['bcurl','tri'],4],[['curl','cgp'],3],[['conc','kick'],2]],l:[[['bcurl','tri'],5],[['curl','cgp'],4],[['conc','kick'],3]]},
 shoarm:{n:'Shoulders + arms',g:'combo',m:['shoulders','arms'],w:'upper',next:'legcore',s:[['press',3],[['lat','rfly'],3],[['bcurl','tri'],3]],l:[['press',4],[['lat','rfly'],4],[['bcurl','tri'],3],[['curl','cgp'],2]]},
 legcore:{n:'Legs + core',g:'combo',m:['legs','core'],w:'lower',next:'push',s:[['squat',3],[['rdl','crunch'],3],[['bridge','legr'],3]],l:[['squat',3],[['rdl','crunch'],3],[['lunge','plank'],3],[['calf','legr'],3]]}};
+/* Weekly programmes: plans done in turn. The third day of a week is optional. */
+const PROGS={fb:['A','B'],ppl:['push','pullday','legcore'],off:null};
