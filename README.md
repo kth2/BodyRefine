@@ -24,12 +24,17 @@ Edit `exercises.js` only: `PLANS` (exercises and sets), `STYLES` (rep ranges and
 
 Current basis: [ACSM 2026 position stand](https://acsm.org/resistance-training-guidelines-update-2026/) and [a 2022 review of exercise variation](https://pubmed.ncbi.nlm.nih.gov/35438660/).
 
+## Demonstration videos
+
+The 东方功法 moves can play real videos. They are imported in the app (Settings, 导入影片包, or one at a time from a move's guide) and stay in the phone's browser. Do not commit video packs here: this repo is public and the videos belong to their makers.
+
 ## Change it
 
 | File | What is in it |
 |---|---|
 | `exercises.js` | Exercises, posture points, tempo, warm-ups and all the plans (`PLANS`) |
 | `flow.js` | 东方功法: keyframes, cues, plans and the figure |
+| `clips.js` | Demonstration videos: import, storage on the phone, playback |
 | `app.js` | Timers, paced sets, logging, weight suggestions |
 | `style.css` | Look |
 | `tools/build.py` | Run after every change. It rewrites `sw.js` so phones pick up the new version |

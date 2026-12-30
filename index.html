@@ -41,6 +41,10 @@
   <select id="low"><option value="2">Steady: 2 seconds</option><option value="3">Controlled: 3 seconds</option><option value="4">Slow: 4 seconds</option></select>
   <label class="chk"><input type="checkbox" id="voice">Voice coach: counts reps and gives posture cues</label>
   <label class="chk" style="margin-top:0"><input type="checkbox" id="beep">Tempo beeps and timer sounds</label>
+  <h3>东方功法真人示范影片</h3><p id="vst" class="mute"></p>
+  <label class="file go">导入影片包 (.zip)<input type="file" id="vpk"></label><p id="vmsg" role="status"></p>
+  <label class="chk"><input type="checkbox" id="slow">慢放影片（七成速度）</label>
+  <button class="line" id="vclr" hidden>移除全部影片</button>
   <details><summary>Back up or move my history</summary><div class="in">
    <label for="bk" style="margin-top:0">Copy this text, or paste a backup here</label><textarea id="bk" rows="4"></textarea>
    <button class="line" id="exp">Copy my history</button><button class="line" id="imp">Load pasted backup</button><p id="bkm" class="mute" role="status"></p></div></details>
@@ -56,6 +60,7 @@
 <dialog id="dlg"><h2 style="margin:0 0 6px">End this workout?</h2><p id="dlgt"></p><button class="go" id="dgo">Keep going</button><button id="dsave">Save what I did</button><button id="ddrop">Discard it</button></dialog>
 <script src="exercises.js"></script>
 <script src="flow.js"></script>
+<script src="clips.js"></script>
 <script src="app.js"></script>
 <script>
 if(navigator.serviceWorker){
