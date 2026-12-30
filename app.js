@@ -90,11 +90,11 @@ function home(){
  const tired=pl.m.filter(m=>L.some(h=>ago(h)<=1&&Object.keys(h.log).length&&PLANS[h.plan].m.includes(m))),lastP=L.filter(h=>h.plan===p).pop();
  $('ttl').textContent=pl.n.split(':')[0];
  $('sub').textContent=pl.soft?'No weights. Slow, relaxed and fine on rest days.':tired.length?`You trained ${tired.join(' and ')} today or yesterday. Rest, or pick another area.`:!z?'Pick a plan. Aim for 2 to 4 days a week, and rest each area for a day.':lastP?`Last done ${ago(lastP)?ago(lastP)+(ago(lastP)===1?' day':' days')+' ago':'today'}. ${wk} workout${wk===1?'':'s'} in the past week.`:`First time on this plan. ${wk} workout${wk===1?'':'s'} in the past week.`;
- const lock=pl.need&&!CL[pl.need];$('start').disabled=!!lock;$('start').textContent=lock?'先导入影片（见 Settings）':'Start';$('vst').textContent=`已有 ${Object.keys(CL).length} / ${Object.values(X).filter(e=>e.kf).length} 个动作有真人示范。影片只存在这台手机，不会上传。`;$('vclr').hidden=!Object.keys(CL).length;
+ const lock=pl.need&&!CL[pl.need];$('start').disabled=!!lock;$('start').textContent=lock?'先导入影片（见 Settings）':'Start';$('vst').textContent=`已有 ${Object.keys(CL).length} / ${Object.values(X).filter(e=>e.kf&&!e.vid).length} 个动作有真人示范。${window.CLIPS?'影片已内置。':'影片只存在这台手机，不会上传。'}`;$('vclr').hidden=!Object.keys(CL).length;
  $('soft').hidden=!!pl.soft||!L.some(h=>!PLANS[h.plan].soft&&ago(h)<=1);$('soft').textContent=`休息日练柔功：${PLANS[nextSoft(L)].n.split(':')[0]}，${total(nextSoft(L),45)} min`;$('soft').dataset.v=nextSoft(L);
  $('hph').outerHTML=pic(l.find(s=>s.ph==='lift'||s.ph==='flow').x).replace('class="ph','id="hph" class="ph');
  $('cat').innerHTML=Object.entries(GROUPS).map(([k,t])=>`<button data-v="${k}" aria-pressed="${k===pl.g}">${t}</button>`).join('');
- $('plans').className=pl.g;$('plans').innerHTML=Object.entries(PLANS).filter(([,q])=>q.g===pl.g).map(([k,q])=>`<button data-v="${k}" aria-pressed="${k===p}">${q.n.replace(/: (.*)/,'<small>$1</small>')}</button>`).join('');
+ $('plans').className=pl.g;$('plans').innerHTML=Object.entries(PLANS).filter(([,q])=>q.g===pl.g&&(!q.need||CL[q.need])).map(([k,q])=>`<button data-v="${k}" aria-pressed="${k===p}">${q.n.replace(/: (.*)/,'<small>$1</small>')}</button>`).join('');
  $('len').innerHTML=[45,60].map(v=>`<button data-v="${v}" aria-pressed="${v===S.len}">${total(p,v)} min</button>`).join('');
  const m=['warm','lift','cool','flow'].map(q=>mins(l,q));$('tl').innerHTML=m.map((v,i)=>!v?'':`<span class="${'abce'[i]}" style="flex:${v}">${v} min</span>`).join('');
  $('est').textContent=pl.soft?'Follow the figure and the breath. Left plus right counts as one 遍.':'Warm-up, workout and cool-down, with rests at the set tempo.';
