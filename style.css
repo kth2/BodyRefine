@@ -58,3 +58,9 @@ h3{margin:14px 0 2px;font-size:17px}button.row{width:100%;text-align:left;font-w
 #fg{padding:0;max-width:480px;width:calc(100% - 28px);max-height:88vh}#fgb{padding:0 0 6px}#fgb>:not(.ph){margin-inline:18px}#fgb>h1{font-size:34px;margin-top:16px}#fg>button{width:calc(100% - 36px);margin:12px 18px 18px}#fgb p{margin-top:2px}
 @media (prefers-reduced-motion:reduce){.ph.paced{display:block}.ph.paced img{position:absolute}}
 .more{display:flex;gap:8px;margin-top:16px}.more button{flex:1;border:2px solid currentColor;padding:0 6px}
+/* plan picker and combos */
+.hero h1{font-size:clamp(36px,11vw,54px)}.hero .ph{aspect-ratio:2/1;margin-block:14px}.hero .ph img{object-position:50% 30%}
+#plans{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}#plans.part{grid-template-columns:1fr 1fr 1fr}
+#plans button{min-height:52px;padding:6px;background:#0003;color:#fff;line-height:1.2;font-size:16px}#plans [aria-pressed=true]{background:#fff;color:#1b1616}#plans small{display:block;font-size:13px;font-weight:600;margin-top:2px}
+.pair{border-left:0;background:light-dark(#fff3c4,#3a3216);border-radius:10px;padding:10px 12px 2px;margin-block:10px}.pair p{font-weight:700;font-size:15px}.pair .row:last-child{border:0}
+.hero .ph img{transform:none!important;object-position:50% 12%}.time span{min-width:52px}

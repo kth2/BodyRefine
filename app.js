@@ -1,23 +1,26 @@
 /* BodyRefine app. Exercise content lives in exercises.js */
 {
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
-const READY=10,POS=8,SWAP=8,WU=8;
+const READY=10,POS=8,SWAP=8,WU=8,CHG=12;
 /* ---------- storage: this browser, plus the artifact's own database when there is one ---------- */
 const mem={},get=(k,d)=>{try{const v=localStorage.getItem('gym.'+k);return v?JSON.parse(v):d}catch{return mem[k]??d}},put=(k,v)=>{mem[k]=v;try{localStorage.setItem('gym.'+k,JSON.stringify(v))}catch{}};
 let S={pull:'as',inc:2.5,low:3,voice:true,beep:true,len:45,...get('set',{})},H=get('hist',[]),A=get('act',null),pick=null,db=null,back=[];
 const live=()=>H.filter(h=>!h.del).sort((a,b)=>a.start-b.start);
-const clean=h=>{const o={id:'s'+(+h.start||0),start:+h.start||0,end:+h.end||0,plan:h.plan==='B'?'B':'A',len:+h.len===60?60:45,log:{}};if(h.del)o.del=true;for(const x in h.log||{})if(Object.hasOwn(X,x)&&Array.isArray(h.log[x]))o.log[x]=h.log[x].map(s=>({w:+s.w||0,r:+s.r||0}));return o};
+const clean=h=>{const o={id:'s'+(+h.start||0),start:+h.start||0,end:+h.end||0,plan:Object.hasOwn(PLANS,h.plan)?h.plan:'A',len:+h.len===60?60:45,log:{}};if(h.del)o.del=true;for(const x in h.log||{})if(Object.hasOwn(X,x)&&Array.isArray(h.log[x]))o.log[x]=h.log[x].map(s=>({w:+s.w||0,r:+s.r||0}));return o};
 const merge=l=>{for(const r of l){const h=clean(r);if(!h.start)continue;const i=H.findIndex(q=>q.id===h.id);if(i<0)H.push(h);else if(h.del)H[i]=h}put('hist',H)};
 const push=h=>db&&db.doc('sessions/'+h.id).set(h).catch(()=>{});
 (async()=>{try{db=await window.claude?.use?.('db');if(!db)return;let first=true;db.collection('sessions').onSnapshot(s=>{const got=s.docs.map(d=>d.data());const dead=new Set(H.filter(h=>h.del).map(h=>h.id));merge(got);
  if(first&&!s.metadata?.fromCache){first=false;const by=new Map(got.map(h=>[h.id,h]));H.forEach(h=>{const g=by.get(h.id);if(!g||(dead.has(h.id)&&!g.del))push(h)})}if(!A)home()},()=>{})}catch{}})();
 /* ---------- plan and time ---------- */
 const rx=x=>x==='pull'||x==='chin'?x+'_'+S.pull:x;
-const steps=(p,l)=>[...WARM.map(([x,s,b])=>({ph:'warm',x,s,b})),...PLAN[p][l].map(([x,n])=>({ph:'lift',x:rx(x),n})),...COOL.map(([x,s,b])=>({ph:'cool',x,s,b}))];
+const steps=(p,l)=>{const q=PLANS[p],t=ph=>([x,s,b])=>({ph,x,s,b});return[...WARM[q.w].map(t('warm')),...q[l===60?'l':'s'].map(([x,n])=>Array.isArray(x)?{ph:'lift',x:rx(x[0]),pair:x.map(rx),n}:{ph:'lift',x:rx(x),n}),...COOL[q.w].map(t('cool'))]};
+const restOf=s=>s.pair?Math.max(...s.pair.map(x=>X[x].rest)):X[s.x].rest;
 const phases=e=>{const t=e.t,dn=[t.a,+S.low,'b'],up=[t.b,1,'t'],F=t.end,O=1-F,a=t.up?up:dn,b=t.up?dn:up,br=q=>q===up?'Breathe out':'Breathe in';
  return[{w:a[0],s:a[1],f:F,at:a[2],br:br(a)},{w:t.up?'Squeeze':'Hold',s:t.h,f:F,at:a[2],br:'Stay tight'},{w:b[0],s:b[1],f:O,at:b[2],br:br(b)}].concat(t.z?[{w:'Reset',s:t.z,f:O,at:b[2],br:''}]:[])};
 const cyc=e=>phases(e).reduce((a,p)=>a+p.s,0),tempo=e=>phases(e).map(p=>`${p.s} s ${p.w.toLowerCase()}`).join(', ');
-const secs=s=>{if(s.s)return s.s+READY;const e=X[s.x],w=POS+(e.k==='hold'?e.s:(e.lo+e.hi)/2*cyc(e)*(e.side?2:1)+(e.side&&!e.alt?SWAP:0));return s.n*(w+e.rest+5)+45+(e.wu?POS+WU*cyc(e)+45:0)};
+const setSecs=x=>{const e=X[x];return POS+5+(e.k==='hold'?e.s:(e.lo+e.hi)/2*cyc(e)*(e.side?2:1)+(e.side&&!e.alt?SWAP:0))};
+const secs=s=>{if(s.s)return s.s+READY;const P=s.pair||[s.x],e=X[P[0]];return s.n*(P.reduce((a,x)=>a+setSecs(x),0)+restOf(s)+(s.pair?CHG:0))+45*P.length+(e.wu?POS+WU*cyc(e)+45:0)};
+const total=(p,l)=>Math.round(steps(p,l).reduce((a,s)=>a+secs(s),0)/60);
 const mins=(l,ph)=>Math.round(l.filter(s=>s.ph===ph).reduce((a,s)=>a+secs(s),0)/60);
 /* ---------- next weight: all sets at the top of the range, then move up ---------- */
 const unit=x=>({db:X[x].one?'kg, one dumbbell':'kg each hand',as:'kg of help',cable:'kg on the stack'})[X[x].k];
@@ -37,18 +40,27 @@ const points=x=>`<ol class="pts">${X[x].pts.map(p=>`<li>${esc(p[2])}</li>`).join
 const guide=x=>{const e=X[x];return e.pts?`<h1>${esc(e.n)}</h1>${points(x)}<h3>Get set</h3>${ul(e.set)}<h3>Tempo</h3><p>${e.t?tempo(e)+'. Breathe out as you lift.':'Hold still for '+e.s+' s and keep breathing.'}</p><h3>Avoid</h3>${ul(e.bad)}<h3>Feel it in</h3><p>${esc(e.feel)}</p>`:`<h1>${esc(e.n)}</h1>${ul(e.c)}<h3>Pace</h3><p>${e.pace||'Slow breaths: 4 seconds in, 6 seconds out'}</p>`};
 const day=t=>{const d=new Date(t);d.setHours(0,0,0,0);return+d};
 const fmt=t=>new Date(t).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
+let plan='A';
+const row=(x,q,s)=>{const e=X[x];return`<button class="row" data-x="${x}"><img loading="lazy" src="${src(x,(e.f||[1])[0])}" alt=""><div><b>${esc(e.n)}</b>${q==='lift'&&unit(x)?`<small>${sug(x,s.n).w} ${unit(x)}</small>`:s.b?'<small>Both sides</small>':''}</div><div class="r">${s.s?s.s+' s':e.k==='hold'?s.n+' × '+e.s+' s':s.n+' × '+e.lo+'–'+e.hi}${e.side?'<br><small>each side</small>':''}</div></button>`};
+const cap=t=>t[0].toUpperCase()+t.slice(1);
 function home(){
- $('play').hidden=true;$('home').hidden=false;const L=live(),z=L[L.length-1],p=pick||(z?.plan==='A'?'B':'A'),l=steps(p,S.len),g=z?Math.round((day(Date.now())-day(z.start))/864e5):null,wk=L.filter(h=>Date.now()-h.start<6048e5).length;
- $('ttl').textContent='Session '+p;$('sub').textContent=!z?'Full body. Aim for 2 or 3 days a week, with a rest day between.':g===0?'You already trained today.':g===1?'You trained yesterday. Wait a day if you are still sore.':`Last workout ${g} days ago. ${wk} in the past week.`;
+ $('play').hidden=true;$('home').hidden=false;const L=live(),z=L[L.length-1],now=day(Date.now()),ago=h=>Math.round((now-day(h.start))/864e5);
+ const p=plan=pick||(z?PLANS[z.plan].next:'A'),pl=PLANS[p],l=steps(p,S.len),wk=L.filter(h=>Date.now()-h.start<6048e5).length;
+ const tired=pl.m.filter(m=>L.some(h=>ago(h)<=1&&Object.keys(h.log).length&&PLANS[h.plan].m.includes(m))),lastP=L.filter(h=>h.plan===p).pop();
+ $('ttl').textContent=pl.n;
+ $('sub').textContent=tired.length?`You trained ${tired.join(' and ')} today or yesterday. Rest, or pick another area.`:!z?'Pick a plan. Aim for 2 to 4 days a week, and rest each area for a day.':lastP?`Last done ${ago(lastP)?ago(lastP)+(ago(lastP)===1?' day':' days')+' ago':'today'}. ${wk} workout${wk===1?'':'s'} in the past week.`:`First time on this plan. ${wk} workout${wk===1?'':'s'} in the past week.`;
  $('hph').outerHTML=pic(l.find(s=>s.ph==='lift').x).replace('class="ph','id="hph" class="ph');
- for(const[i,v]of[['ab',p],['len',S.len]])$(i).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==v));
+ $('cat').innerHTML=Object.entries(GROUPS).map(([k,t])=>`<button data-v="${k}" aria-pressed="${k===pl.g}">${t}</button>`).join('');
+ $('plans').className=pl.g;$('plans').innerHTML=Object.entries(PLANS).filter(([,q])=>q.g===pl.g).map(([k,q])=>`<button data-v="${k}" aria-pressed="${k===p}">${q.n.replace(/: (.*)/,'<small>$1</small>')}</button>`).join('');
+ $('len').innerHTML=[45,60].map(v=>`<button data-v="${v}" aria-pressed="${v===S.len}">${total(p,v)} min</button>`).join('');
  const m=['warm','lift','cool'].map(q=>mins(l,q));$('tl').innerHTML=m.map((v,i)=>`<span class="${'abc'[i]}" style="flex:${v}">${v} min</span>`).join('');
- $('est').textContent=`About ${m[0]+m[1]+m[2]} minutes with rests, at the set tempo.`;
- $('list').innerHTML=[['warm','Warm-up'],['lift','Workout'],['cool','Cool-down']].map(([q,t])=>{const r=l.filter(s=>s.ph===q).map(s=>{const e=X[s.x];return`<button class="row" data-x="${s.x}"><img loading="lazy" src="${src(s.x,(e.f||[1])[0])}" alt=""><div><b>${esc(e.n)}</b>${q==='lift'&&unit(s.x)?`<small>${sug(s.x,s.n).w} ${unit(s.x)}</small>`:s.b?'<small>Both sides</small>':''}</div><div class="r">${s.s?s.s+' s':e.k==='hold'?s.n+' × '+e.s+' s':s.n+' × '+e.lo+'–'+e.hi}${e.side?'<br><small>each side</small>':''}</div></button>`}).join('');return q==='lift'?`<h2>${t}</h2><p class="mute">Tap an exercise for its posture guide.</p>${r}`:`<details><summary>${t}</summary><div class="in">${r}</div></details>`}).join('');
- $('hist').innerHTML=L.length?[...L].reverse().slice(0,40).map(h=>`<details><summary>${fmt(h.start)}, session ${h.plan}, ${Math.max(1,Math.round((h.end-h.start)/6e4))} min</summary><div class="in">${Object.entries(h.log).map(([x,s])=>`<p><b>${esc(X[x].n)}</b><br>${s.map(q=>(q.w?q.w+' kg × ':'')+q.r+(X[x].k==='hold'?' s':'')).join(', ')}</p>`).join('')||'<p>No strength sets logged.</p>'}<button class="line" data-del="${esc(h.id)}">Delete</button></div></details>`).join(''):'<p class="mute">Nothing yet. Each workout you finish is listed here, and it sets your weights for next time.</p>';
+ $('est').textContent='Warm-up, workout and cool-down, with rests at the set tempo.';
+ $('list').innerHTML=[['warm','Warm-up'],['lift','Workout'],['cool','Cool-down']].map(([q,t])=>{const r=l.filter(s=>s.ph===q).map(s=>s.pair?`<div class="pair"><p>Combo, ${s.n} rounds: no rest between the two</p>${s.pair.map(x=>row(x,q,s)).join('')}</div>`:row(s.x,q,s)).join('');return q==='lift'?`<h2>${t}</h2><p class="mute">Tap an exercise for its posture guide.</p>${r}`:`<details><summary>${t}</summary><div class="in">${r}</div></details>`}).join('');
+ $('hist').innerHTML=L.length?[...L].reverse().slice(0,40).map(h=>`<details><summary>${fmt(h.start)}, ${PLANS[h.plan].n.split(':')[0]}, ${Math.max(1,Math.round((h.end-h.start)/6e4))} min</summary><div class="in">${Object.entries(h.log).map(([x,s])=>`<p><b>${esc(X[x].n)}</b><br>${s.map(q=>(q.w?q.w+' kg × ':'')+q.r+(X[x].k==='hold'?' s':'')).join(', ')}</p>`).join('')||'<p>No strength sets logged.</p>'}<button class="line" data-del="${esc(h.id)}">Delete</button></div></details>`).join(''):'<p class="mute">Nothing yet. Each workout you finish is listed here, and it sets your weights for next time.</p>';
  $('pull').value=S.pull;$('inc').value=S.inc;$('low').value=S.low;$('voice').checked=S.voice;$('beep').checked=S.beep}
 const save=()=>{put('set',S);home()};
-$('ab').onclick=e=>{if(e.target.dataset.v){pick=e.target.dataset.v;home()}};
+$('cat').onclick=e=>{const v=e.target.dataset.v;if(v&&v!==PLANS[plan].g){pick=Object.keys(PLANS).find(k=>PLANS[k].g===v);home()}};
+$('plans').onclick=e=>{const b=e.target.closest('[data-v]');if(b){pick=b.dataset.v;home()}};
 $('len').onclick=e=>{if(e.target.dataset.v){S.len=+e.target.dataset.v;save()}};
 $('pull').onchange=e=>{S.pull=e.target.value;save()};$('inc').onchange=e=>{S.inc=+e.target.value;save()};
 $('low').onchange=e=>{S.low=+e.target.value;save()};
@@ -66,16 +78,18 @@ const wake=async()=>{try{if(A&&!document.hidden)lock=await navigator.wakeLock?.r
 let key='';
 const cur=()=>A.steps[A.i],keep=()=>put('act',A),snap=()=>{back.push(JSON.stringify(A));if(back.length>60)back.shift()};
 const timer=s=>{A.end=Date.now()+s*1000;A.tot=s;A.left=null},left=()=>A.left??Math.max(0,(A.end-Date.now())/1000);
-const isWu=x=>X[x].wu&&!A.wu[x],reps=x=>isWu(x)?WU:Math.max(1,Math.round(A.v[x].r));
+const isWu=x=>X[x].wu&&!A.wu[x]&&cur()?.pair?.[1]!==x,reps=x=>isWu(x)?WU:Math.max(1,Math.round(A.v[x].r));
 function enter(){const s=cur();if(!s){A.st='done';A.end=Date.now();keep();say('Workout complete. Well done.');return draw()}
  if(s.s){A.st='ready';timer(READY);say('Next, '+X[s.x].n+'. '+X[s.x].c[0]);keep();draw()}else toSet()}
 function toSet(){const s=cur(),e=X[s.x];A.v[s.x]??=(({w,r})=>({w,r}))(sug(s.x,s.n));A.left=null;
  if(!A.fm[s.x]){A.fm[s.x]=1;A.st='form';say(e.n+'. Check your posture. '+e.pts.map(p=>p[2]).join('. '))}else A.st='set';keep();draw()}
 const next=()=>{A.i++;enter()};
 function begin(){const e=X[cur().x];if(e.k==='hold'){A.st='hold';timer(e.s);say('Hold. '+e.pts[1][2])}else{A.st='lift';A.left=null;A.t0=Date.now()}key='';keep();draw()}
-function logSet(r){const s=cur(),e=X[s.x];snap();A.left=null;if(isWu(s.x)){A.wu[s.x]=1;A.last=null;A.st='rest';timer(45);say('Good. Load your working weight.');keep();return draw()}
- const v=A.v[s.x];(A.log[s.x]??=[]).push({w:v.w,r:r??v.r});A.last=s.x;const over=A.log[s.x].length>=s.n;if(over)A.i++;
- if(over&&cur()?.ph!=='lift')return enter();A.st='rest';timer(e.rest);say(over?'Rest. Next, '+X[cur().x].n:'Rest');keep();draw()}
+function logSet(r){const s=cur(),e=X[s.x];snap();A.left=null;A.chg=0;if(isWu(s.x)){A.wu[s.x]=1;A.last=null;A.st='rest';timer(45);say('Good. Load your working weight.');keep();return draw()}
+ const v=A.v[s.x];(A.log[s.x]??=[]).push({w:v.w,r:r??v.r});A.last=s.x;
+ if(s.pair&&s.x===s.pair[0]){s.x=s.pair[1];A.chg=1;A.st='rest';timer(CHG);say('No rest. Straight to '+X[s.x].n);keep();return draw()}
+ const pause=restOf(s);if(s.pair)s.x=s.pair[0];const over=A.log[A.last].length>=s.n;if(over)A.i++;
+ if(over&&cur()?.ph!=='lift')return enter();A.st='rest';timer(pause);say(over?'Rest. Next, '+X[cur().x].n:'Rest');keep();draw()}
 /* where are we in a paced set? */
 const el=()=>A.left!=null?A.el:(Date.now()-A.t0)/1000;
 function where(t){const s=cur(),e=X[s.x],P=phases(e),c=cyc(e),r=reps(s.x),two=e.side&&!e.alt,half=r*c;let side=0;
@@ -111,8 +125,8 @@ function draw(){const P=$('play'),s=cur();$('home').hidden=true;P.hidden=false;
  if(s.s){M.innerHTML=pic(s.x)+`<div class="txt"><h1>${esc(e.n)}</h1>${num}<p class="sug" id="sw">${A.left!=null?'Paused':A.st==='ready'?'Get into position':s.b?(A.sw?'Now the other side':'First side, switch halfway'):'Go'}</p><p class="pc" id="brt">${e.pace||'Slow breaths: 4 in, 6 out'}</p>${ul(e.c)}</div>`;
   B.innerHTML=(A.st==='ready'?btn('now','Start now',1):btn('pause',A.left!=null?'Resume':'Pause',1))+`<div>${btn('skip','Skip this one')}</div>`}
  else if(A.st==='rest'){const l=A.last&&A.log[A.last]?.at(-1),lh=l&&X[A.last].k==='hold',nw=!A.fm[s.x];
-  M.innerHTML=`<div class="txt"><h1>Rest</h1>${num}${l?`<div class="steps">${st('f',l.r,`Last set, ${lh?'seconds held':'reps done'}`)}</div>`:''}<p class="sug">Next: ${esc(e.n)}, ${sets.toLowerCase()}${unit(s.x)&&!wu?`, ${v.w} ${unit(s.x)}`:''}</p></div>${posture(s.x)}<div class="txt">${nw?points(s.x):`<p><b>Watch for:</b> ${esc(e.bad[done.length%3].toLowerCase())}</p>`}</div>`;
-  B.innerHTML=btn('go','Skip rest',1)+`<div>${btn('m15','−15 s')}${btn('p15','+15 s')}</div>`}
+  M.innerHTML=`<div class="txt"><h1>${A.chg?'Change over':'Rest'}</h1>${num}${l?`<div class="steps">${st('f',l.r,`Last set, ${lh?'seconds held':'reps done'}`)}</div>`:''}<p class="sug">Next: ${esc(e.n)}, ${sets.toLowerCase()}${unit(s.x)&&!wu?`, ${v.w} ${unit(s.x)}`:''}</p></div>${posture(s.x)}<div class="txt">${nw?points(s.x):`<p><b>Watch for:</b> ${esc(e.bad[done.length%3].toLowerCase())}</p>`}</div>`;
+  B.innerHTML=btn('go',A.chg?'I’m ready':'Skip rest',1)+`<div>${btn('m15','−15 s')}${btn('p15','+15 s')}</div>`}
  else if(A.st==='form'){M.innerHTML=posture(s.x)+`<div class="txt">${guide(s.x)}</div>`;B.innerHTML=btn('set','Posture checked',1)}
  else if(A.st==='pos'){M.innerHTML=posture(s.x)+`<div class="txt"><h1>Get in position</h1>${num}${points(s.x)}</div>`;B.innerHTML=btn('now2','Start now',1)}
  else if(A.st==='hold'){M.innerHTML=posture(s.x)+`<div class="txt"><h1>${esc(e.n)}</h1>${num}<p class="sug" id="tip">${esc(e.pts[0][2])}</p><p>Breathe slowly the whole time.</p></div>`;B.innerHTML=btn('stop','Stop early',1)}
@@ -120,7 +134,7 @@ function draw(){const P=$('play'),s=cur();$('home').hidden=true;P.hidden=false;
   B.innerHTML=btn('pl',A.left!=null?'Resume':'Pause',1)+`<div>${btn('stopl','Stop set here')}</div>`;if(A.left!=null){const t=A.left;A.left=null;const z=A.t0;A.t0=Date.now()-A.el*1000;const k=S.voice,b=S.beep;S.voice=S.beep=false;pace();S.voice=k;S.beep=b;A.t0=z;A.left=t;$('brt').textContent='Paused'}}
  else{const g=sug(s.x,s.n);
   M.innerHTML=posture(s.x)+`<div class="txt"><h1>${esc(e.n)}</h1>${wu?`<p class="sug">Warm-up set: ${WU} easy reps with about half the weight, around ${Math.max(1,Math.round(v.w/2))} kg.</p>`:`<div class="dots">${Array.from({length:s.n},(_,i)=>`<span class="${i<done.length?'d':''}">${i<done.length?(done[i].w?done[i].w+' × ':'')+done[i].r+(hold?' s':''):'Set '+(i+1)}</span>`).join('')}</div>${done.length||!g.t?'':`<p class="sug">${esc(g.t)}</p>`}`}
-  <div class="steps">${unit(s.x)?st('w',v.w,wu?'Working weight, '+unit(s.x):unit(s.x)):''}${hold||wu?'':st('r',v.r,`reps${e.side?' each side':''}, aim ${e.lo}–${e.hi}`)}</div>${e.t?`<p class="pc">Tempo: ${tempo(e)}</p>`:''}${points(s.x)}<div class="more">${A.steps.slice(A.i+1).some(q=>q.ph==='lift')?btn('later','Do later'):''}${btn('skip','Skip exercise')}</div></div>`;
+  <div class="steps">${unit(s.x)?st('w',v.w,wu?'Working weight, '+unit(s.x):unit(s.x)):''}${hold||wu?'':st('r',v.r,`reps${e.side?' each side':''}, aim ${e.lo}–${e.hi}`)}</div>${s.pair?`<p class="pc">Combo: ${s.x===s.pair[0]?'go straight to '+esc(X[s.pair[1]].n.toLowerCase())+' after this set':'rest after this set'}.</p>`:''}${e.t?`<p class="pc">Tempo: ${tempo(e)}</p>`:''}${points(s.x)}<div class="more">${A.steps.slice(A.i+1).some(q=>q.ph==='lift')?btn('later','Do later'):''}${btn('skip',s.pair?'Skip combo':'Skip exercise')}</div></div>`;
   B.innerHTML=btn('pos',hold?`Start ${e.s} s hold`:wu?'Start warm-up set':'Start paced set',1)+`<div>${btn('form','Posture guide')}${btn('done','Log, no pacing')}</div>`}
  tick()}
 const st=(k,v,t)=>`<div class="st"><span id="l${k}">${t}</span><button data-s="${k}-" aria-label="Less">−</button><input id="i${k}" data-k="${k}" type="number" inputmode="decimal" min="0" step="any" value="${v}" aria-labelledby="l${k}"><button data-s="${k}+" aria-label="More">+</button></div>`;
@@ -148,6 +162,6 @@ function finish(){const h=clean({start:A.start,end:A.st==='done'?A.end:Date.now(
 function stop(){A=null;back=[];pick=null;put('act',null);try{lock?.release();speechSynthesis.cancel()}catch{}home();scrollTo(0,0)}
 $('quit').onclick=()=>{const n=Object.values(A.log).reduce((a,l)=>a+l.length,0);$('dlgt').textContent=n?`You have logged ${n} sets. Saving keeps them in your history.`:'You have not logged any strength sets yet.';$('dsave').hidden=!n;$('dlg').showModal()};
 $('dgo').onclick=()=>$('dlg').close();$('dsave').onclick=()=>{$('dlg').close();finish()};$('ddrop').onclick=()=>{$('dlg').close();stop()};
-$('start').onclick=()=>{const p=$('ttl').textContent.slice(-1);A={start:Date.now(),plan:p,len:S.len,steps:steps(p,S.len),i:0,log:{},wu:{},v:{},fm:{}};back=[];tone(700,.08);wake();enter()};
+$('start').onclick=()=>{const p=plan;A={start:Date.now(),plan:p,len:S.len,steps:steps(p,S.len),i:0,log:{},wu:{},v:{},fm:{}};back=[];tone(700,.08);wake();enter()};
 if(A&&Date.now()-A.start<144e5){A.fm??={};if(['pos','lift','hold'].includes(A.st)){A.st='set';A.left=null}draw();wake()}else{if(A&&Object.keys(A.log||{}).length){A.end=Date.now();H.push(clean({...A,end:A.start+36e5}));put('hist',H)}A=null;put('act',null);home()}
 }

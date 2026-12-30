@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>BodyRefine</title>
-<meta name="claude:search" content="A phone workout coach: timed warm-up, dumbbell and pull-up sets paced by a tempo guide, and a cool-down in about 45 or 60 minutes. Each lift opens with posture points numbered on a photo, then the photo moves with the lower, hold and lift counts. Logs weight and reps and suggests the next weight. Also: gym tracker, workout timer, exercise form guide.">
+<meta name="claude:search" content="A phone workout coach: timed warm-up, dumbbell and pull-up sets paced by a tempo guide, and a cool-down. Choose full-body, body-part or combo (superset) plans. Each lift opens with posture points numbered on a photo, then the photo moves with the lower, hold and lift counts. Logs weight and reps and suggests the next weight. Also: gym tracker, workout timer, exercise form guide.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#c8102e">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">
@@ -10,10 +10,11 @@
 </head><body>
 <main id="home">
  <div class="hero"><div class="w">
-  <h1 id="ttl">Session A</h1><p id="sub"></p>
+  <h1 id="ttl">Full body A</h1><p id="sub"></p>
   <div class="ph two" id="hph"></div>
-  <div class="seg" id="ab" aria-label="Session"><button data-v="A">Session A</button><button data-v="B">Session B</button></div>
-  <div class="seg" id="len" aria-label="Length"><button data-v="45">45 min</button><button data-v="60">60 min</button></div>
+  <div class="seg" id="cat" aria-label="Plan type"></div>
+  <div id="plans" aria-label="Plan"></div>
+  <div class="seg" id="len" aria-label="Length"></div>
   <button class="go" id="start">Start warm-up</button>
  </div></div>
  <div class="w">

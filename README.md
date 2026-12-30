@@ -1,7 +1,9 @@
 # BodyRefine
 
-A phone workout coach that runs offline: warm-up, dumbbell and pull-up strength work, cool-down, in about 45 or 60 minutes.
+A phone workout coach that runs offline: warm-up, dumbbell and pull-up strength work, cool-down.
 
+- **Plans:** full body (A, B), body part (chest, back, shoulders, arms, legs, core) and combo sets (push, pull, chest + back, biceps + triceps, shoulders + arms, legs + core), each in a shorter and a longer version.
+- **Combos:** two exercises back to back, then rest.
 - **Posture:** every lift opens with three points numbered on the photo, how to get set, what to avoid and where you should feel it.
 - **Tempo:** paced sets count each rep (lower, hold, lift), with breathing cues, beeps and a voice. The photo moves with the count.
 - **Progress:** logs weight and reps, then suggests the next weight. History stays in the phone's browser. Back it up from Settings in the app.
@@ -16,7 +18,7 @@ A phone workout coach that runs offline: warm-up, dumbbell and pull-up strength 
 
 | File | What is in it |
 |---|---|
-| `exercises.js` | Exercises, posture points, tempo, sets and the two session plans |
+| `exercises.js` | Exercises, posture points, tempo, warm-ups and all the plans (`PLANS`) |
 | `app.js` | Timers, paced sets, logging, weight suggestions |
 | `style.css` | Look |
 | `tools/build.py` | Run after every change. It rewrites `sw.js` so phones pick up the new version |
