@@ -45,4 +45,10 @@
 <dialog id="dlg"><h2 style="margin:0 0 6px">End this workout?</h2><p id="dlgt"></p><button class="go" id="dgo">Keep going</button><button id="dsave">Save what I did</button><button id="ddrop">Discard it</button></dialog>
 <script src="exercises.js"></script>
 <script src="app.js"></script>
-<script>navigator.serviceWorker?.register("sw.js")</script></body></html>
+<script>
+if(navigator.serviceWorker){
+ const had=navigator.serviceWorker.controller;navigator.serviceWorker.register("sw.js");
+ // a new version is ready: switch to it, but never in the middle of a workout
+ navigator.serviceWorker.addEventListener("controllerchange",()=>{if(had&&document.getElementById("play").hidden)location.reload()});
+}
+</script></body></html>
