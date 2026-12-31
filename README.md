@@ -26,7 +26,7 @@ Current basis: [ACSM 2026 position stand](https://acsm.org/resistance-training-g
 
 ## Demonstration videos
 
-The 东方功法 moves can play real videos. They are imported in the app (Settings, 导入影片包, or one at a time from a move's guide) and stay in the phone's browser. Do not commit video packs here: this repo is public and the videos belong to their makers.
+The 八段锦 clips are built in (`clips/`, listed in `bundle.js`), supplied by the app owner. Other moves can play videos imported in the app (Settings, 导入影片包, or one at a time from a move's guide) which stay in the phone's browser. This repo is public, so only add footage here that you own or may publish.
 
 ## Change it
 

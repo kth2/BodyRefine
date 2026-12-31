@@ -9,9 +9,9 @@ const put=(s,k,v)=>tx(s,'readwrite',o=>o.put(v,k)),del=(s,k)=>tx(s,'readwrite',o
 const url=async f=>urls[f]??=await get('files',f).then(b=>b?URL.createObjectURL(b):'');
 const num=(v,d)=>Number.isFinite(+v)?+v:d;
 async function load(){for(const k in CL)delete CL[k];
- /* a private copy of the app may ship its own clips */
- for(const k in window.CLIPS||{}){const m=window.CLIPS[k];CL[k]={...m,url:'clips/'+m.file,thumb:'clips/'+m.thumb}}
- for(const k of await keys('meta')){const m=await get('meta',k);if(!Object.hasOwn(X,k)||!X[k].kf||!m)continue;const u=await url(m.file);if(!u)continue;const start=Math.max(0,num(m.start,0)),end=num(m.end,0);if(end-start<1)continue;CL[k]={file:m.file,start,end,rate:Math.min(2,Math.max(.25,num(m.rate,1))),src:String(m.src||'').slice(0,60),url:u,thumb:m.thumb?await url(m.thumb):''}}}
+ /* clips that ship with the app. blob: read through fetch, so looping works offline too */
+ await Promise.all(Object.entries(window.CLIPS||{}).map(async([k,m])=>{try{const p='clips/'+m.file;CL[k]={...m,built:1,url:m.blob?urls['*'+p]??=URL.createObjectURL(await(await fetch(p).then(r=>r.ok?r:Promise.reject())).blob()):p,thumb:'clips/'+m.thumb}}catch{}}));
+ for(const k of await keys('meta')){const m=await get('meta',k);if(!Object.hasOwn(X,k)||!X[k].kf||!m||CL[k]?.built&&!String(m.file).startsWith('own-'))continue;const u=await url(m.file);if(!u)continue;const start=Math.max(0,num(m.start,0)),end=num(m.end,0);if(end-start<1)continue;CL[k]={file:m.file,start,end,rate:Math.min(2,Math.max(.25,num(m.rate,1))),src:String(m.src||'').slice(0,60),url:u,thumb:m.thumb?await url(m.thumb):''}}}
 /* read a stored zip without loading it all into memory */
 async function pack(f,say){const files={};let p=0;while(p+30<f.size){const h=new DataView(await f.slice(p,p+30).arrayBuffer());if(h.getUint32(0,true)!==0x04034b50)break;const n=h.getUint16(26,true),x=h.getUint16(28,true),z=h.getUint32(18,true);if(h.getUint16(8,true)!==0||h.getUint16(6,true)&8)throw Error('zip');const name=new TextDecoder().decode(await f.slice(p+30,p+30+n).arrayBuffer()),a=p+30+n+x;files[name]=f.slice(a,a+z,/\.jpg$/i.test(name)?'image/jpeg':'video/mp4');p=a+z}
  if(!files['clips.json'])throw Error('json');const m=JSON.parse(await files['clips.json'].text()),ids=Object.keys(m).filter(k=>Object.hasOwn(X,k)&&X[k].kf&&files[m[k].file]);if(!ids.length)throw Error('none');
