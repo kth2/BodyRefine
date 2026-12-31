@@ -3,7 +3,7 @@
 A phone workout coach that runs offline: warm-up, dumbbell and pull-up strength work, cool-down.
 
 - **Plans:** full body (A, B), body part (chest, back, shoulders, arms, legs, core) and combo sets (push, pull, chest + back, biceps + triceps, shoulders + arms, legs + core), each in a shorter and a longer version.
-- **东方功法:** 八段锦 (8 moves), 五禽戏 (10), 易筋经 (12), 武当太极 (forms 1 to 11 of 28) and tai chi basics (4), each with a breathing guide; moves without a video show an animated figure. Two 刚柔并济 plans use them as warm-up and cool-down around the weights.
+- **东方功法:** 八段锦 (8 moves), 五禽戏 (10), 易筋经 (12), 武当太极 (28 forms) and tai chi basics (4), each with a breathing guide; moves without a video show an animated figure. Two 刚柔并济 plans use them as warm-up and cool-down around the weights.
 - **Weekly plan:** full body A and B in turn for 2 to 3 days a week, or push, pull, legs in turn. Missed days just move along.
 - **Styles and blocks:** build muscle, get stronger or save time. Every 6 weeks the app suggests a fresh mix of support exercises and keeps the main lifts.
 - **Is it working?** counts sets per muscle over 7 days and flags lifts that have stopped improving.
