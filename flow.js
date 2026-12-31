@@ -1,11 +1,11 @@
-/* 东方功法: 八段锦, 五禽戏, 太极基本功, 外丹功入门.
+/* 东方功法: 八段锦, 五禽戏, 太极基本功.
    Original line figures, animated from the keyframes below. No photos or video are copied.
    kf rows: [seconds, word, breath (in, out or ''), pose]. mir 1 = repeat mirrored, 's' = repeat with the other leg and arm.
    Pose, on a 300 x 200 board: p pelvis, t trunk lean in degrees, cv rounded back, hd head turn (-1 to 1), sh shrug,
    L R hands measured from the point between the shoulders, La Ra hands on the board, a b left and right ankle, heel heel lift. v 's' = side view. */
 const J={s1:['两手托天','Hold up the sky'],s2:['左右开弓','Draw the bow'],s3:['单举','Raise one hand'],s4:['往后瞧','Look back'],s5:['摇头摆尾','Sway head and hips'],s6:['两手攀足','Reach for the feet'],s7:['攒拳怒目','Punch with focus'],s8:['背后七颠','Heel drops'],
 hu1:['虎举','Tiger lifts'],hu2:['虎扑','Tiger pounces'],lu1:['鹿抵','Deer twists'],lu2:['鹿奔','Deer runs'],xi1:['熊运','Bear circles'],xi2:['熊晃','Bear sways'],yu1:['猿提','Monkey lifts'],yu2:['猿摘','Monkey picks fruit'],ni1:['鸟伸','Bird stretches'],ni2:['鸟飞','Bird flies'],
-qs:['太极起势','Tai chi opening'],ym:['野马分鬃','Part the horse’s mane'],lx:['搂膝拗步','Brush knee and push'],ys:['云手','Cloud hands'],hy:['浑圆桩','Standing post'],yb:['外丹功预备式','Waitankung stance'],gx:['龟息吐纳','Turtle breathing']};
+qs:['太极起势','Tai chi opening'],ym:['野马分鬃','Part the horse’s mane'],lx:['搂膝拗步','Brush knee and push'],ys:['云手','Cloud hands']};
 {
 const W={a:[126,184],b:[174,184]},H={a:[104,184],b:[196,184],p:[150,138]},both=(x,y)=>({L:[-x,y],R:[x,y]}),fwd=(x,y)=>({L:[x,y],R:[x-3,y+2]}),LG={a:[186,184],b:[118,184],p:[160,126]};
 const F={
@@ -30,11 +30,9 @@ ni2:{fam:'wqx',mir:1,kf:[[4,'提膝平举','in',{a:[144,150],b:[162,184],p:[156,
 qs:{fam:'tj',v:'s',kf:[[4,'两臂前举','in',{p:[148,110],...fwd(52,4)}],[4,'屈膝下按','out',{p:[139,125],...fwd(38,36)}],[3,'慢慢起身','',{}]],c:['手抬到与肩同高，手心向下','下按时肘和膝上下对齐','上身始终正直'],bad:'蹲下时弯腰'},
 ym:{fam:'tj',v:'s',mir:'s',kf:[[4,'收脚抱球','in',{p:[138,121],a:[154,182],b:[140,184],L:[24,40],R:[27,8]}],[5,'弓步分手','out',{...LG,L:[50,-8],R:[8,48]}],[4,'后坐转腰','',{a:[182,184],b:[118,184],p:[138,128],L:[44,8],R:[20,34]}]],c:['脚跟先着地，再慢慢踏实','用腰带手，前手与眼同高','后腿自然伸直，不要锁死'],bad:'手先到，脚后到'},
 lx:{fam:'tj',v:'s',mir:'s',kf:[[4,'转腰提掌','in',{p:[138,121],a:[156,182],b:[140,184],R:[-30,-20],L:[26,10]}],[5,'弓步搂推','out',{...LG,R:[53,-2],L:[6,48]}],[4,'后坐','',{a:[182,184],b:[118,184],p:[138,128],R:[42,8],L:[16,40]}]],c:['一手从膝前搂过，一手从耳旁推出','推掌时松肩、坐腕','前膝不超过脚尖'],bad:'身体前扑'},
-ys:{fam:'tj',mir:1,kf:[[4,'云到左侧','out',{a:[114,184],b:[186,184],p:[134,122],L:[-44,-10],R:[-20,38],hd:-.8}],[4,'两手交换','in',{a:[114,184],b:[186,184],p:[150,121],L:[-40,32],R:[6,4]}]],c:['重心左右平移，身体不起伏','上手经过脸前，下手经过腹前','腰先转，手跟着走'],bad:'只有手臂在动'},
-hy:{fam:'tj',kf:[[4,'吸气，头向上领','in',{...W,p:[150,117],...both(10,15)}],[6,'呼气，肩和胯下沉','out',{...W,p:[150,119],...both(10,17)}]],c:['两臂像抱着一个大球','膝盖微屈，对准脚尖','全身放松，只保留站住的力'],bad:'耸肩、膝盖超过脚尖'},
-yb:{fam:'wd',kf:[[5,'自然吸气','in',{p:[150,113],...both(23,53)}],[5,'呼气松沉','out',{p:[150,115],...both(22,53)}]],c:['两脚与内肩同宽，脚尖向前','手背向前，手指松开，食指微翘','手轻微颤动是正常的，不要追求，也不要用力抖'],bad:'憋气、绷紧手臂'},
-gx:{fam:'wd',v:'s',kf:[[4,'屈膝吸气','in',{p:[143,117],t:-5,...fwd(17,42)}],[4,'直膝呼气','out',{p:[147,110],t:19,...fwd(9,44)}]],c:['两手叠放在肚脐下方','鼻子吸气，嘴唇缩小慢慢呼气','吸和呼一样长，中间不憋气'],bad:'呼气时弯腰驼背'}};
-const FAM={bdj:['八段锦','#2f6f9f'],wqx:['五禽戏','#a8552a'],tj:['太极','#3c4654'],wd:['外丹功','#7a4b78']};
+ys:{fam:'tj',mir:1,kf:[[4,'云到左侧','out',{a:[114,184],b:[186,184],p:[134,122],L:[-44,-10],R:[-20,38],hd:-.8}],[4,'两手交换','in',{a:[114,184],b:[186,184],p:[150,121],L:[-40,32],R:[6,4]}]],c:['重心左右平移，身体不起伏','上手经过脸前，下手经过腹前','腰先转，手跟着走'],bad:'只有手臂在动'}
+};
+const FAM={bdj:['八段锦','#2f6f9f'],wqx:['五禽戏','#a8552a'],tj:['太极','#3c4654']};
 for(const k in F){const f=F[k],s=f.kf.reduce((a,r)=>a+r[0],0);X[k]={n:J[k][0]+' '+J[k][1],zh:J[k][0],fam:FAM[f.fam][0],col:FAM[f.fam][1],v:f.v,mir:f.mir,kf:f.kf,one:s*(f.mir?2:1),c:f.c,avoid:f.bad}}
 }
 /* the whole 24 forms: needs a video, so there is no figure */
@@ -42,20 +40,18 @@ X.tj24={n:'24式太极拳 24-form tai chi',zh:'二十四式太极拳',fam:'太�
 /* plans. soft = no weights, fine on rest days. Rows are [move, repeats]; left plus right is one repeat */
 GROUPS.east='东方功法';
 {const all=(l,n)=>l.map(x=>[x,n]),b=['s1','s2','s3','s4','s5','s6','s7','s8'],w=['hu1','hu2','lu1','lu2','xi1','xi2','yu1','yu2','ni1','ni2'];
-WARM.soft=[['march',60],['s1',2],['s2',2],['xi1',1],['hu1',2],['bws',40]];COOL.soft=[['s4',2],['lu1',1],['s6',2],['ni1',1],['hy',4]];
+WARM.soft=[['march',60],['s1',2],['s2',2],['xi1',1],['hu1',2],['bws',40]];COOL.soft=[['s4',2],['lu1',1],['s6',2],['ni1',1],['child',40]];
 Object.assign(PLANS,{
 gr1:{n:'刚柔并济 A: 举铁 + 柔功',g:'east',m:['chest','back','legs'],w:'soft',next:'gr2',s:[['squat',3],[['bench','bor'],4],['pull',3]],l:[['squat',4],[['bench','bor'],4],['pull',3],['press',3]]},
 gr2:{n:'刚柔并济 B: 举铁 + 柔功',g:'east',m:['chest','back','legs','shoulders'],w:'soft',next:'gr1',s:[['rdl',3],['chin',3],[['inc','lat'],4]],l:[['rdl',4],['chin',3],[['inc','lat'],4],['lunge',2]]},
 bdj:{n:'八段锦: 全套八式',g:'east',soft:1,m:[],next:'wqx',s:all(b,3),l:all(b,5)},
 wqx:{n:'五禽戏: 虎鹿熊猿鸟',g:'east',soft:1,m:[],next:'taiji',s:all(w,2),l:all(w,3)},
-taiji:{n:'太极: 桩、步、劲',g:'east',soft:1,m:[],next:'wdg',s:[['hy',9],['qs',5],['ys',6],['ym',3],['lx',3],['hy',6]],l:[['hy',18],['qs',8],['ys',10],['ym',5],['lx',5],['hy',12]]},
-tj24:{n:'24式太极: 影片跟练',g:'east',soft:1,need:'tj24',m:[],next:'wdg',s:[['tj24',1]],l:[['tj24',2]]},
-wdg:{n:'站桩吐纳: 腿力 + 深呼吸',g:'east',soft:1,m:[],next:'bdj',s:[['yb',9],['gx',9],['hy',18],['gx',9],['yb',6]],l:[['yb',12],['gx',9],['hy',36],['gx',18],['yb',6]]}})}
-/* breathing times inside the demonstration clips cut from the owner's pack: [second, in | out | '' natural] */
-const BT={qs:[[0,''],[11,'in'],[17.5,'out']],ym:[[0,'in'],[4,'out'],[10,''],[14,'in'],[17.5,'out']],lx:[[0,'in'],[5,'out'],[11,''],[14.5,'in'],[18.5,'out']],ys:[[0,'out'],[2.5,'in'],[4.5,'out'],[6.8,'in']],
-hu2:[[0,''],[1,'in'],[2.1,'out'],[4.3,''],[5.6,'in'],[7.1,'out']],lu1:[[0,'in'],[1.8,'out'],[3.4,'in'],[5.6,'out']],ni2:[[0,'out'],[2.5,'in'],[4.1,'out'],[5.5,'in'],[7.1,'out']]};
+taiji:{n:'太极: 步法与重心',g:'east',soft:1,m:[],next:'bdj',s:[['qs',5],['ys',8],['ym',4],['lx',4],['qs',2]],l:[['qs',8],['ys',14],['ym',6],['lx',6],['qs',4]]},
+tj24:{n:'24式太极: 影片跟练',g:'east',soft:1,need:'tj24',m:[],next:'bdj',s:[['tj24',1]],l:[['tj24',2]]},
+/* removed plan: the name stays so old history still opens. Its group is not listed */
+wdg:{n:'站桩吐纳',g:'old',soft:1,m:[],next:'bdj',s:[],l:[]}})}
 /* what each art trains, shown above its moves */
-const AIM={wqx:'练脊柱：前后屈伸、左右侧弯和转动，再加单脚平衡。起吸落呼，开吸合呼。',taiji:'练腿力、重心和全身协调，不以拉筋为主。先自然呼吸；动作熟了，再配蓄吸发呼。',wdg:'练腿的耐力、身体端正和深长的呼吸。站桩时自然呼吸就好，吐纳时吸和呼一样长。'};
+const AIM={wqx:'练脊柱：前后屈伸、左右侧弯和转动，再加单脚平衡。起吸落呼，开吸合呼。',taiji:'练腿力、重心和全身协调，不以拉筋为主。先自然呼吸；动作熟了，再配蓄吸发呼。'};
 PROGS.gr=['gr1','gr2'];
 /* ---------- the figure ---------- */
 const FIG=(()=>{

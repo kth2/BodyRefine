@@ -93,3 +93,4 @@ h3{margin:14px 0 2px;font-size:17px}button.row{width:100%;text-align:left;font-w
 .breath{display:flex;align-items:center;gap:16px;margin-top:12px;min-height:76px}.breath i{flex:none;width:76px;height:76px;border-radius:50%;border:2px solid currentColor;display:grid;place-items:center}.breath u{display:block;width:68px;height:68px;border-radius:50%;background:#ffcd00;transform:scale(.35)}
 .breath b{display:block;font-size:22px;line-height:1.2}.breath span{font:700 34px/1 "Barlow Condensed",Barlow,sans-serif}#play[data-p=warm] .breath u,#play[data-p=cool] .breath u{background:#0b56b3}
 .lift+.breath{margin:0 18px 10px}.lift~.tip{margin-top:0}.txt>.breath:first-child{margin-top:0}.hasb .fb{display:none}.hasb h1{font-size:clamp(26px,8vw,34px)}.aim{margin-bottom:8px;font-weight:600}
+.mid:has(.hasb) .clip{max-height:46vh}

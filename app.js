@@ -190,7 +190,7 @@ function tick(){if(!A||$('play').hidden)return;const t=Math.floor(((A.st==='done
   else if(e.kf){const p=FIG.at(s.x,q),r=Math.min(s.n,Math.floor(q/e.one)+1),id=r+'.'+p.i;$('fw').textContent=p.w;$('fb').textContent=(p.br==='in'?'吸气 ':p.br==='out'?'呼气 ':'停 ')+p.left;$('fr').textContent=`第 ${r} 遍，共 ${s.n} 遍${e.mir?p.half?'，另一边':'，第一边':''}`;if(id!==key){key=id;tone(p.br==='in'?520:p.br==='out'?390:450,.12);say(p.w+(p.br&&(r===1||S.bv&&!isB(s.x))?p.br==='in'?'，吸气':'，呼气':''))}}
   else if(e.pc){const b=Math.floor(q/e.pc);if(b!==key){key=b;if(n>3)tone(b%2?520:430,.05)}}else rhythm(q,4,6,'en');
   if(e.b)rhythm(q,e.b[0],e.b[1],e.b[0]>2&&'en');
-  if(e.kf&&!isB(s.x)){const c=CL[s.x],L=BT[s.x];if(!c){const p=FIG.at(s.x,q);ball(p.br,p.rem,Math.floor(q/e.one)+'.'+p.i)}else if(L&&c.built){const v=document.querySelector('#mid video'),t=Math.max(0,(v?.currentTime||0)-c.start);let i=L.length-1;while(i&&L[i][0]>t)i--;ball(L[i][1],((i+1<L.length?L[i+1][0]:c.end-c.start)-t)/rateOf(c),i,'zh')}else ball('',0,'n')}}
+  if(e.kf&&!isB(s.x)){const c=CL[s.x],L=c?.bt;if(!c){const p=FIG.at(s.x,q);ball(p.br,p.rem,Math.floor(q/e.one)+'.'+p.i)}else if(L?.length){const v=document.querySelector('#mid video'),t=Math.max(0,(v?.currentTime||0)-c.start);let i=L.length-1;while(i&&L[i][0]>t)i--;ball(L[i][1],((i+1<L.length?L[i+1][0]:c.end-c.start)-t)/rateOf(c),i,'zh')}else ball('',0,'n')}}
  if(A.st==='rest'&&!A.chg)rhythm(q,4,6);
  if(A.st==='hold'){rhythm(q,3,3);const i=Math.floor(q/8)%3;if(i!==key){key=i;$('tip').textContent=e.pts[i][2];if(q>2)say(e.pts[i][2])}}
  if(n!==A.n){A.n=n;if(n<=3&&n>0)tone(600,.1);if(A.st==='rest'&&n===10&&A.tot>20)say('Ten seconds. Get ready')}
@@ -257,6 +257,6 @@ function stop(){A=null;back=[];pick=null;put('act',null);try{lock?.release();spe
 $('quit').onclick=()=>{const n=Object.values(A.log).reduce((a,l)=>a+l.length,0);$('dlgt').textContent=n?`You have logged ${n} sets. Saving keeps them in your history.`:'You have not logged any strength sets yet.';const sf=PLANS[A.plan].soft&&A.i>1;if(sf)$('dlgt').textContent='Save this 柔功 session to your history?';$('dsave').hidden=!n&&!sf;$('dlg').showModal()};
 $('dgo').onclick=()=>$('dlg').close();$('dsave').onclick=()=>{$('dlg').close();finish()};$('ddrop').onclick=()=>{$('dlg').close();stop()};
 $('start').onclick=()=>{const p=plan;A={start:Date.now(),plan:p,len:S.len,steps:steps(p,S.len),i:0,log:{},wu:{},v:{},fm:{}};back=[];tone(700,.08);wake();enter()};
-if(A&&Date.now()-A.start<144e5){A.fm??={};if(['form','set','pos','lift','hold'].includes(A.st)){iv(cur().x);hold4()}else draw();wake()}else{if(A&&Object.keys(A.log||{}).length){A.end=Date.now();H.push(clean({...A,end:A.start+36e5}));put('hist',H)}A=null;put('act',null);home()}
+if(A&&Date.now()-A.start<144e5&&A.steps.every(q=>X[q.x])){A.fm??={};if(['form','set','pos','lift','hold'].includes(A.st)){iv(cur().x);hold4()}else draw();wake()}else{if(A&&Object.keys(A.log||{}).length){A.end=Date.now();H.push(clean({...A,end:A.start+36e5}));put('hist',H)}A=null;put('act',null);home()}
 clips.load().then(()=>{if(!A)home();else if(cur()&&X[cur().x].kf)draw()}).catch(()=>{});
 }
