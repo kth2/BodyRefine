@@ -1,7 +1,7 @@
 /* BodyRefine app. Exercise content lives in exercises.js */
 {
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
-const READY=10,POS=8,SWAP=8,WU=8,CHG=12;
+const READY=10,POS=8,SWAP=8,WU=8,CHG=12,INTRO=25;
 /* ---------- storage: this browser, plus the artifact's own database when there is one ---------- */
 const mem={},get=(k,d)=>{try{const v=localStorage.getItem('gym.'+k);return v?JSON.parse(v):d}catch{return mem[k]??d}},put=(k,v)=>{mem[k]=v;try{localStorage.setItem('gym.'+k,JSON.stringify(v))}catch{}};
 let S={pull:'as',inc:2.5,low:2,style:'muscle',mix:0,blk:0,prog:'fb',voice:true,beep:true,len:45,...get('set',{})},H=get('hist',[]),A=get('act',null),pick=null,db=null,back=[];
@@ -31,7 +31,7 @@ const phases=e=>{const t=e.t,dn=[t.a,+S.low,'b'],up=[t.b,1,'t'],F=t.end,O=1-F,a=
  return[{w:a[0],s:a[1],f:F,at:a[2],br:br(a)},{w:t.up?'Squeeze':'Hold',s:t.h,f:F,at:a[2],br:'Stay tight'},{w:b[0],s:b[1],f:O,at:b[2],br:br(b)}].concat(t.z?[{w:'Reset',s:t.z,f:O,at:b[2],br:''}]:[])};
 const cyc=e=>phases(e).reduce((a,p)=>a+p.s,0),tempo=e=>phases(e).map(p=>`${p.s} s ${p.w.toLowerCase()}`).join(', ');
 const setSecs=x=>{const e=X[x];return POS+5+(e.k==='hold'?e.s:(e.lo+e.hi)/2*cyc(e)*(e.side?2:1)+(e.side&&!e.alt?SWAP:0))};
-const secs=s=>{if(s.s)return s.s+READY;const P=s.pair||[s.x],e=X[P[0]];return s.n*(P.reduce((a,x)=>a+setSecs(x),0)+restOf(s)+(s.pair?CHG:0))+45*P.length+(e.wu?POS+WU*cyc(e)+45:0)};
+const secs=s=>{if(s.s)return s.s+READY;const P=s.pair||[s.x],e=X[P[0]];return s.n*(P.reduce((a,x)=>a+setSecs(x),0)+restOf(s)+(s.pair?CHG:0))+(INTRO+10)*P.length+(e.wu?POS+WU*cyc(e)+45:0)};
 const total=(p,l)=>Math.round(steps(p,l).reduce((a,s)=>a+secs(s),0)/60);
 const mins=(l,ph)=>Math.round(l.filter(s=>s.ph===ph).reduce((a,s)=>a+secs(s),0)/60);
 /* ---------- next weight: all sets at the top of the range, then move up ---------- */
@@ -130,24 +130,28 @@ $('imp').onclick=()=>{try{const l=JSON.parse($('bk').value);if(!Array.isArray(l)
 /* ---------- sound, voice, screen ---------- */
 let ac,lock;const tone=(f=880,d=.18)=>{if(!S.beep)return;try{ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(.35,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch{}};
 const buzz=()=>{try{navigator.vibrate?.([200,80,200])}catch{}},say=t=>{if(!S.voice)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);if(/[\u4e00-\u9fff]/.test(t)){u.lang='zh-CN';u.rate=.9}else u.lang='en-US';speechSynthesis.speak(u)}catch{}};
-const wake=async()=>{try{if(A&&!document.hidden)lock=await navigator.wakeLock?.request('screen')}catch{}};document.addEventListener('visibilitychange',()=>{wake();if(document.hidden&&A?.st==='lift'&&A.left==null){A.left=1;A.el=el();keep();draw()}});
+const wake=async()=>{try{if(A&&!document.hidden)lock=await navigator.wakeLock?.request('screen')}catch{}};document.addEventListener('visibilitychange',()=>{wake();if(document.hidden&&A&&A.left==null&&['set','pos','hold','lift'].includes(A.st)){if(A.st==='lift'){A.el=el();A.left=1}else A.left=left();keep();draw()}});
 /* ---------- session. A: {start,plan,len,steps,i,st,end,left,log,wu,v,fm}
-   st: ready > work (timed moves); form > set > pos > lift or hold > rest (strength); done ---------- */
+   st: ready > work (timed moves); set (weight and posture, counts down) > lift or hold > rest > pos > lift ... (strength); done.
+   Everything moves on by itself. A.left holds the seconds left while paused ---------- */
 let key='';
 const cur=()=>A.steps[A.i],keep=()=>put('act',A),snap=()=>{back.push(JSON.stringify(A));if(back.length>60)back.shift()};
 const timer=s=>{A.end=Date.now()+s*1000;A.tot=s;A.left=null},left=()=>A.left??Math.max(0,(A.end-Date.now())/1000);
 const isWu=x=>X[x].wu&&!A.wu[x]&&cur()?.pair?.[1]!==x,reps=x=>isWu(x)?WU:Math.max(1,Math.round(A.v[x].r));
 function enter(){const s=cur();if(!s){A.st='done';A.end=Date.now();keep();say('Workout complete. Well done.');return draw()}
  if(s.s){A.st='ready';timer(READY);say(X[s.x].kf?'下一式，'+X[s.x].zh+'。'+X[s.x].c[0]:'Next, '+X[s.x].n+'. '+X[s.x].c[0]);keep();draw()}else toSet()}
-function toSet(){const s=cur(),e=X[s.x];A.v[s.x]??=(({w,r})=>({w,r}))(sug(s.x,s.n));A.left=null;
- if(!A.fm[s.x]){A.fm[s.x]=1;A.st='form';say(e.n+'. Check your posture. '+e.pts.map(p=>p[2]).join('. '))}else A.st='set';keep();draw()}
+const iv=x=>A.v[x]??=(({w,r})=>({w,r}))(sug(x,cur().n));
+/* first set of an exercise: time to load and check posture. later sets: straight into position */
+function toSet(rested){const s=cur(),e=X[s.x];iv(s.x);
+ if(!A.fm[s.x]){A.fm[s.x]=1;A.st='set';timer(rested?15:INTRO);say(e.n+'. '+(rested?e.pts[0][2]:e.pts.map(p=>p[2]).join('. ')))}else{A.st='pos';timer(POS);say('Get in position')}keep();draw()}
+const hold4=()=>{A.st='set';timer(INTRO);A.left=INTRO;keep();draw()};
 const next=()=>{A.i++;enter()};
-function begin(){const e=X[cur().x];if(e.k==='hold'){A.st='hold';timer(e.s);say('Hold. '+e.pts[1][2])}else{A.st='lift';A.left=null;A.t0=Date.now()}key='';keep();draw()}
-function logSet(r){const s=cur(),e=X[s.x];snap();A.left=null;A.chg=0;if(isWu(s.x)){A.wu[s.x]=1;A.last=null;A.st='rest';timer(45);say('Good. Load your working weight.');keep();return draw()}
+function begin(){if(document.hidden)return hold4();const e=X[cur().x];if(e.k==='hold'){A.st='hold';timer(e.s);say('Hold. '+e.pts[1][2])}else{A.st='lift';A.left=null;A.t0=Date.now()}key='';keep();draw()}
+function logSet(r){const s=cur(),e=X[s.x];snap();A.left=null;A.chg=0;if(isWu(s.x)){A.wu[s.x]=1;A.last=null;iv(s.x);A.st='rest';timer(45);say('Good. Load your working weight.');keep();return draw()}
  const v=A.v[s.x];(A.log[s.x]??=[]).push({w:v.w,r:r??v.r});A.last=s.x;
- if(s.pair&&s.x===s.pair[0]){s.x=s.pair[1];A.chg=1;A.st='rest';timer(CHG);say('No rest. Straight to '+X[s.x].n);keep();return draw()}
+ if(s.pair&&s.x===s.pair[0]){s.x=s.pair[1];A.chg=1;iv(s.x);A.st='rest';timer(CHG);say('No rest. Straight to '+X[s.x].n);keep();return draw()}
  const pause=restOf(s);if(s.pair)s.x=s.pair[0];const over=A.log[A.last].length>=s.n;if(over)A.i++;
- if(over&&cur()?.ph!=='lift')return enter();A.st='rest';timer(pause);say(over?'Rest. Next, '+X[cur().x].n:'Rest');keep();draw()}
+ if(over&&cur()?.ph!=='lift')return enter();iv(cur().x);A.st='rest';timer(pause);say(over?'Rest. Next, '+X[cur().x].n:'Rest');keep();draw()}
 /* where are we in a paced set? */
 const el=()=>A.left!=null?A.el:(Date.now()-A.t0)/1000;
 function where(t){const s=cur(),e=X[s.x],P=phases(e),c=cyc(e),r=reps(s.x),two=e.side&&!e.alt,half=r*c;let side=0;
@@ -165,7 +169,7 @@ function pace(){const s=cur(),e=X[s.x],w=where(el());if(w.end){tone(990,.4);buzz
  if(w.i===0){const c=e.pts[w.k%3][2];$('tip').textContent=c;say(w.rep===w.r&&!e.alt?'Last one':w.k%3===1?w.rep+'. '+c:String(w.rep))}}
 const mmss=n=>n>=60?Math.floor(n/60)+':'+String(n%60).padStart(2,'0'):n;
 function tick(){if(!A||$('play').hidden)return;const t=Math.floor(((A.st==='done'?A.end:Date.now())-A.start)/1000);$('clock').textContent=`${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`;
- if(A.left!=null)return;if(A.st==='lift')return pace();if(!['ready','work','pos','hold','rest'].includes(A.st))return;
+ if(A.left!=null)return;if(A.st==='lift')return pace();if(!['ready','work','set','pos','hold','rest'].includes(A.st))return;
  const l=left(),n=Math.ceil(l),b=$('big');if(b)b.textContent=mmss(n);const s=cur(),e=X[s.x],q=A.tot-l;
  if(A.st==='work'){if(s.b&&!A.sw&&l<=A.tot/2){A.sw=1;tone(660,.3);buzz();say('Switch sides');$('sw').textContent='Now the other side'}
   if(e.kf&&CL[s.x]){const c=CL[s.x],L=A.tot/s.n,r=Math.min(s.n,Math.floor(q/L)+1);$('fr').textContent=`跟着影片做，第 ${r} 轮，共 ${s.n} 轮`;$('fb').textContent=mmss(n);
@@ -173,8 +177,8 @@ function tick(){if(!A||$('play').hidden)return;const t=Math.floor(((A.st==='done
   else if(e.kf){const p=FIG.at(s.x,q),r=Math.min(s.n,Math.floor(q/e.one)+1),id=r+'.'+p.i;$('fw').textContent=p.w;$('fb').textContent=(p.br==='in'?'吸气 ':p.br==='out'?'呼气 ':'停 ')+p.left;$('fr').textContent=`第 ${r} 遍，共 ${s.n} 遍${e.mir?p.half?'，另一边':'，第一边':''}`;if(id!==key){key=id;tone(p.br==='in'?520:p.br==='out'?390:450,.12);say(p.w+(r===1&&p.br?p.br==='in'?'，吸气':'，呼气':''))}}
   else if(e.pc){const b=Math.floor(q/e.pc);if(b!==key){key=b;if(n>3)tone(b%2?520:430,.05)}}else{const c=q%10,i=c<4;$('brt').textContent=i?`Breathe in, ${Math.ceil(4-c)}`:`Breathe out, ${Math.ceil(10-c)}`}}
  if(A.st==='hold'){const i=Math.floor(q/8)%3;if(i!==key){key=i;$('tip').textContent=e.pts[i][2];if(q>2)say(e.pts[i][2])}}
- if(n!==A.n){A.n=n;if(n<=3&&n>0)tone(600,.1)}
- if(l<=0){tone(990,.4);buzz();if(A.st==='ready'){snap();A.st='work';A.sw=0;key='';timer(s.s);if(!X[s.x].kf)say('Go');keep();draw()}else if(A.st==='work'){snap();next()}else if(A.st==='pos')begin();else if(A.st==='hold')logSet(A.tot);else{snap();say('Next set');toSet()}}}
+ if(n!==A.n){A.n=n;if(n<=3&&n>0)tone(600,.1);if(A.st==='rest'&&n===10&&A.tot>20)say('Ten seconds. Get ready')}
+ if(l<=0){tone(990,.4);buzz();if(A.st==='ready'){snap();A.st='work';A.sw=0;key='';timer(s.s);if(!X[s.x].kf)say('Go');keep();draw()}else if(A.st==='work'){snap();next()}else if(A.st==='pos'||A.st==='set')begin();else if(A.st==='hold')logSet(A.tot);else{snap();toSet(1)}}}
 setInterval(tick,100);
 /* moving figures: in a session they follow the timer, elsewhere they loop */
 const calm=matchMedia('(prefers-reduced-motion:reduce)');let ff=0;
@@ -182,56 +186,61 @@ const reel=()=>document.querySelectorAll('[data-clip]').forEach(d=>{const c=CL[d
  const stop=!d.offsetParent||(d.closest('#play')&&A&&A.st==='work'&&A.left!=null);v.playbackRate=rateOf(c);if(v.readyState&&(v.ended||v.currentTime>=c.end-.05||v.currentTime<c.start-.5))v.currentTime=c.start;if(stop){if(!v.paused)v.pause()}else if(v.paused&&v.readyState>1)v.play().catch(()=>{})});
 const film=t=>{requestAnimationFrame(film);if(t-ff<33||document.hidden)return;ff=t;reel();document.querySelectorAll('[data-fig]').forEach(d=>{if(!d.offsetParent)return;const x=d.dataset.fig,run=A&&A.st==='work'&&d.closest('#play');if(calm.matches&&!run)return;const u=run?Math.max(0,A.tot-left()):t/1000;d.firstElementChild.outerHTML=FIG.svg(x,calm.matches?u-u%1:u)})};
 requestAnimationFrame(film);
+/* where we are and how much is left */
+const xsOf=s=>s.pair||[s.x],nLog=x=>A.log[x]?.length||0;
+function ahead(){const L=A.steps.slice(A.i).filter(s=>s.ph==='lift'),sets=L.reduce((a,s)=>a+xsOf(s).reduce((b,x)=>b+Math.max(0,s.n-nLog(x)),0),0);
+ const t=A.steps.slice(A.i).reduce((a,s,i)=>{const T=secs(s);if(i)return a+T;if(s.s)return a+(A.st==='work'?left():T);const all=s.n*xsOf(s).length;return a+T*xsOf(s).reduce((b,x)=>b+s.n-nLog(x),0)/all},0);return{sets,min:Math.max(1,Math.round(t/60))}}
+function plan2(){const s=cur(),g=A.steps.filter(q=>q.ph===s.ph),k=g.indexOf(s)+1,a=ahead();let h;
+ if(s.ph==='lift')h=`<b>${s.pair?'Combo':'Exercise'} ${k} of ${g.length}, ${isWu(s.x)?'warm-up set':s.pair?`round ${Math.min(s.n,nLog(s.x)+1)} of ${s.n}`:`set ${Math.min(s.n,nLog(s.x)+1)} of ${s.n}`}</b><span>${a.sets} set${a.sets===1?'':'s'} to go, about ${a.min} min</span>`;
+ else h=`<b>${{warm:'Warm-up',cool:'Cool-down',flow:'动作'}[s.ph]} ${k} of ${g.length}</b><span>${a.sets?a.sets+' sets to go, ':''}about ${a.min} min</span>`;return h}
+const later=()=>{const L=A.steps.slice(A.i+1).filter(q=>q.ph==='lift');return L.length?`<p class="then"><b>After this:</b> ${L.map(q=>xsOf(q).map(x=>esc(X[x].n)).join(' + ')+' × '+q.n).join(', ')}</p>`:'<p class="then"><b>After this:</b> cool-down. This is the last exercise.</p>'};
 function draw(){const P=$('play'),s=cur();$('home').hidden=true;P.hidden=false;
  P.dataset.p=A.st==='rest'?'rest':A.st==='done'?'cool':s.ph;$('undo').style.visibility=back.length?'':'hidden';
- $('bar').innerHTML=A.steps.map((_,i)=>`<i class="${i<A.i?'d':''}"></i>`).join('');const M=$('mid'),B=$('act');M.scrollTop=0;
+ $('bar').innerHTML=A.steps.map((q,i)=>{const n=q.ph==='lift'?q.n*xsOf(q).length:1,d=i<A.i?n:q.ph==='lift'&&i===A.i?xsOf(q).reduce((a,x)=>a+nLog(x),0):0;return`<span style="flex:${n}">${Array.from({length:n},(_,j)=>`<i class="${j<d?'d':i===A.i&&j===d?'cu':''}"></i>`).join('')}</span>`}).join('');$('where').innerHTML=s?plan2():'';const M=$('mid'),B=$('act');M.scrollTop=0;
+ const go2=A.left!=null,main=()=>btn('pause',go2?'Resume':'Pause',1);
  const btn=(a,t,m)=>`<button${m?' class="m"':''} data-a="${a}">${t}</button>`;
  if(A.st==='done'){const n=Object.values(A.log).reduce((a,l)=>a+l.length,0);M.innerHTML=`<div class="txt"><h1>Workout complete</h1><p class="num big">${Math.max(1,Math.round((A.end-A.start)/6e4))} min</p><p>${PLANS[A.plan].soft?PLANS[A.plan].n.split(':')[0]+' 完成。慢慢走动一两分钟再坐下。':n+' strength sets logged.'}</p>${Object.entries(A.log).map(([x,l])=>`<p style="margin-top:10px"><b>${esc(X[x].n)}</b><br>${l.map(q=>(q.w?q.w+' kg × ':'')+q.r+(X[x].k==='hold'?' s':'')).join(', ')}</p>`).join('')}</div>`;
   B.innerHTML=btn('save','Save workout',1);return tick()}
  const e=X[s.x],done=A.log[s.x]||[],wu=!s.s&&isWu(s.x),hold=e.k==='hold',v=A.v[s.x]||sug(s.x,s.n),num=`<p class="num big" id="big">${mmss(Math.ceil(left()))}</p>`,sets=wu?'Warm-up set':`Set ${done.length+1} of ${s.n}`;
  if(e.kf){M.innerHTML=figs(s.x)+`<div class="txt"><p class="sug" id="fr">${A.left!=null?'Paused':A.st==='ready'?`Get ready: ${s.n} ${CL[s.x]?'轮':'遍'}`:''}</p><h1 id="fw">${A.st==='ready'||CL[s.x]?esc(e.n):''}</h1>${A.st==='ready'?num:CL[s.x]?'<p class="num fb" id="fb"></p><span id="big" hidden></span>':'<p class="num fb" id="fb"></p><p class="mute2"><span id="big"></span> left, '+esc(e.n)+'</p>'}${ul(e.c)}<p style="margin-top:8px"><b>避免：</b>${e.avoid}</p></div>`;
-  B.innerHTML=(A.st==='ready'?btn('now','Start now',1):btn('pause',A.left!=null?'Resume':'Pause',1))+`<div>${btn('skip','Skip this one')}</div>`}
+  B.innerHTML=main()+`<div>${A.st==='ready'?btn('now','Start now'):''}${btn('skip','Skip this one')}</div>`}
  else if(s.s){M.innerHTML=pic(s.x)+`<div class="txt"><h1>${esc(e.n)}</h1>${num}<p class="sug" id="sw">${A.left!=null?'Paused':A.st==='ready'?'Get into position':s.b?(A.sw?'Now the other side':'First side, switch halfway'):'Go'}</p><p class="pc" id="brt">${e.pace||'Slow breaths: 4 in, 6 out'}</p>${ul(e.c)}</div>`;
-  B.innerHTML=(A.st==='ready'?btn('now','Start now',1):btn('pause',A.left!=null?'Resume':'Pause',1))+`<div>${btn('skip','Skip this one')}</div>`}
+  B.innerHTML=main()+`<div>${A.st==='ready'?btn('now','Start now'):''}${btn('skip','Skip this one')}</div>`}
  else if(A.st==='rest'){const l=A.last&&A.log[A.last]?.at(-1),lh=l&&X[A.last].k==='hold',nw=!A.fm[s.x];
-  M.innerHTML=`<div class="txt"><h1>${A.chg?'Change over':'Rest'}</h1>${num}${l?`<div class="steps">${st('f',l.r,`Last set, ${lh?'seconds held':'reps done'}`)}</div>`:''}<p class="sug">Next: ${esc(e.n)}, ${sets.toLowerCase()}${unit(s.x)&&!wu?`, ${v.w} ${unit(s.x)}`:''}</p></div>${posture(s.x)}<div class="txt">${nw?points(s.x):`<p><b>Watch for:</b> ${esc(e.bad[done.length%3].toLowerCase())}</p>`}</div>`;
-  B.innerHTML=btn('go',A.chg?'I’m ready':'Skip rest',1)+`<div>${btn('m15','−15 s')}${btn('p15','+15 s')}</div>`}
- else if(A.st==='form'){M.innerHTML=posture(s.x)+`<div class="txt">${guide(s.x)}</div>`;B.innerHTML=btn('set','Posture checked',1)}
- else if(A.st==='pos'){M.innerHTML=posture(s.x)+`<div class="txt"><h1>Get in position</h1>${num}${points(s.x)}</div>`;B.innerHTML=btn('now2','Start now',1)}
- else if(A.st==='hold'){M.innerHTML=posture(s.x)+`<div class="txt"><h1>${esc(e.n)}</h1>${num}<p class="sug" id="tip">${esc(e.pts[0][2])}</p><p>Breathe slowly the whole time.</p></div>`;B.innerHTML=btn('stop','Stop early',1)}
+  M.innerHTML=`<div class="txt"><h1>${go2?'Paused':A.chg?'Change over':'Rest'}</h1>${num}<p class="sug">Next: ${esc(e.n)}, ${sets.toLowerCase()}</p><div class="steps">${unit(s.x)?st('w',iv(s.x).w,(wu?'Working weight, ':'Next weight, ')+unit(s.x)):''}${l?st('f',l.r,`Last set, ${lh?'seconds held':'reps done'}`):''}</div>${later()}</div>${posture(s.x)}<div class="txt">${nw?points(s.x):`<p><b>Watch for:</b> ${esc(e.bad[done.length%3].toLowerCase())}</p>`}</div>`;
+  B.innerHTML=main()+`<div>${btn('m15','−15 s')}${btn('p15','+15 s')}${btn('go',A.chg?'I’m ready':'Skip rest')}</div>`}
+ else if(A.st==='pos'){M.innerHTML=posture(s.x)+`<div class="txt"><h1>${go2?'Paused':'Get in position'}</h1>${num}${points(s.x)}</div>`;B.innerHTML=main()+`<div>${btn('now2','Start now')}</div>`}
+ else if(A.st==='hold'){M.innerHTML=posture(s.x)+`<div class="txt"><h1>${esc(e.n)}</h1>${num}<p class="sug" id="tip">${esc(e.pts[0][2])}</p><p>${go2?'Paused':'Breathe slowly the whole time.'}</p></div>`;B.innerHTML=main()+`<div>${btn('stop','Stop early')}</div>`}
  else if(A.st==='lift'){key='';M.innerHTML=pic(s.x,'paced')+`<div class="txt lift"><div><p class="sug" id="rep"></p><h1 id="wrd"></h1><p class="num big" id="cnt"></p><p class="pc" id="brt"></p></div><div class="rail"><b>Up</b><span><i id="dot"></i></span><b>Down</b></div></div><p class="tip" id="tip"></p>`;
-  B.innerHTML=btn('pl',A.left!=null?'Resume':'Pause',1)+`<div>${btn('stopl','Stop set here')}</div>`;if(A.left!=null){const t=A.left;A.left=null;const z=A.t0;A.t0=Date.now()-A.el*1000;const k=S.voice,b=S.beep;S.voice=S.beep=false;pace();S.voice=k;S.beep=b;A.t0=z;A.left=t;$('brt').textContent='Paused'}}
+  B.innerHTML=main()+`<div>${btn('stopl','Stop set here')}</div>`;if(go2){const t=A.left;A.left=null;const z=A.t0;A.t0=Date.now()-A.el*1000;const k=S.voice,b=S.beep;S.voice=S.beep=false;pace();S.voice=k;S.beep=b;A.t0=z;A.left=t;$('brt').textContent='Paused'}}
  else{const g=sug(s.x,s.n);
-  M.innerHTML=posture(s.x)+`<div class="txt"><h1>${esc(e.n)}</h1>${wu?`<p class="sug">Warm-up set: ${WU} easy reps with about half the weight, around ${Math.max(1,Math.round(v.w/2))} kg.</p>`:`<div class="dots">${Array.from({length:s.n},(_,i)=>`<span class="${i<done.length?'d':''}">${i<done.length?(done[i].w?done[i].w+' × ':'')+done[i].r+(hold?' s':''):'Set '+(i+1)}</span>`).join('')}</div>${done.length||!g.t?'':`<p class="sug">${esc(g.t)}</p>`}`}
-  <div class="steps">${unit(s.x)?st('w',v.w,wu?'Working weight, '+unit(s.x):unit(s.x)):''}${hold||wu?'':st('r',v.r,`reps${e.side?' each side':''}, aim ${e.lo}–${e.hi}`)}</div>${s.pair?`<p class="pc">Combo: ${s.x===s.pair[0]?'go straight to '+esc(X[s.pair[1]].n.toLowerCase())+' after this set':'rest after this set'}.</p>`:''}${e.t?`<p class="pc">Tempo: ${tempo(e)}</p>`:''}${points(s.x)}<div class="more">${A.steps.slice(A.i+1).some(q=>q.ph==='lift')?btn('later','Do later'):''}${btn('skip',s.pair?'Skip combo':'Skip exercise')}</div></div>`;
-  B.innerHTML=btn('pos',hold?`Start ${e.s} s hold`:wu?'Start warm-up set':'Start paced set',1)+`<div>${btn('form','Posture guide')}${btn('done','Log, no pacing')}</div>`}
+  M.innerHTML=posture(s.x)+`<div class="txt"><h1>${esc(e.n)}</h1><p class="auto">${go2?'Paused. Starts':'Starts'} by itself in <b class="num" id="big">${Math.ceil(left())}</b></p>${wu?`<p class="sug">Warm-up set: ${WU} easy reps with about half the weight, around ${Math.max(1,Math.round(v.w/2))} kg.</p>`:g.t&&!done.length?`<p class="sug">${esc(g.t)}</p>`:''}
+  <div class="steps">${unit(s.x)?st('w',v.w,wu?'Working weight, '+unit(s.x):unit(s.x)):''}${hold||wu?'':st('r',v.r,`reps${e.side?' each side':''}, aim ${e.lo}–${e.hi}`)}</div>${s.pair?`<p class="pc">Combo: ${s.x===s.pair[0]?'go straight to '+esc(X[s.pair[1]].n.toLowerCase())+' after this set':'rest after this set'}.</p>`:''}${points(s.x)}<h3>Get set</h3>${ul(e.set)}<h3>Avoid</h3>${ul(e.bad)}${e.t?`<h3>Tempo</h3><p>${tempo(e)}</p>`:''}${later()}<div class="more">${A.steps.slice(A.i+1).some(q=>q.ph==='lift')?btn('later','Do later'):''}${btn('skip',s.pair?'Skip combo':'Skip exercise')}</div></div>`;
+  B.innerHTML=main()+`<div>${btn('now2','Start now')}${btn('done','Log, no pacing')}</div>`}
  tick()}
 const st=(k,v,t)=>`<div class="st"><span id="l${k}">${t}</span><button data-s="${k}-" aria-label="Less">−</button><input id="i${k}" data-k="${k}" type="number" inputmode="decimal" min="0" step="any" value="${v}" aria-labelledby="l${k}"><button data-s="${k}+" aria-label="More">+</button></div>`;
-const setv=(k,f)=>{const x=k==='f'?A.last:cur().x,o=k==='f'?A.log[x].at(-1):A.v[x],q=k==='f'?'r':k;o[q]=f(o[q],x);keep();return o[q]};
+const setv=(k,f)=>{const x=k==='f'?A.last:cur().x,o=k==='f'?A.log[x].at(-1):A.v[x],q=k==='f'?'r':k;o[q]=f(o[q],x);if(A.st==='set'&&A.left==null&&left()<12)A.end=Date.now()+12e3;keep();return o[q]};
 $('mid').onclick=e=>{const k=e.target.dataset.s;if(!k)return $('act').onclick(e);$('i'+k[0]).value=setv(k[0],(v,x)=>{const d=k[0]!=='w'?1:X[x].k==='db'?+S.inc:5;return Math.max(k[0]==='w'?0:1,+(v+(k[1]==='+'?d:-d)).toFixed(2))})};
 $('mid').oninput=e=>{const k=e.target.dataset.k;if(k&&e.target.value!=='')setv(k,()=>Math.max(k==='w'?0:1,+e.target.value||0))};
 $('act').onclick=e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(!a)return;const s=cur();
  if(a==='now'){snap();A.st='work';A.sw=0;key='';timer(s.s);keep();draw()}
- if(a==='pause'){if(A.left!=null){A.end=Date.now()+A.left*1000;A.left=null}else A.left=left();keep();draw()}
+ if(a==='pause'&&A.st==='lift'){if(A.left!=null){A.t0=Date.now()-A.el*1000;A.left=null}else{A.el=el();A.left=1}keep();draw()}
+ else if(a==='pause'){if(A.left!=null){A.end=Date.now()+A.left*1000;A.left=null}else A.left=left();keep();draw()}
  if(a==='skip'){snap();next()}
- if(a==='go'){snap();toSet()}
- if(a==='set'){A.st='set';keep();draw()}
- if(a==='form'){A.st='form';keep();draw()}
- if(a==='pos'){snap();A.st='pos';timer(POS);say(X[s.x].set[2]);keep();draw()}
+ if(a==='go'){snap();toSet(1)}
  if(a==='now2')begin();
- if(a==='pl'){if(A.left!=null){A.t0=Date.now()-A.el*1000;A.left=null}else{A.el=el();A.left=1}keep();draw()}
- if(a==='stopl'){const n=where(el()).done;if(n)logSet(n);else{A.left=null;A.st='set';keep();draw()}}
- if(a==='m15'||a==='p15'){A.end+=a==='p15'?15e3:-15e3;keep();tick()}
+ if(a==='stopl'){const n=where(el()).done;if(n)logSet(n);else hold4()}
+ if(a==='m15'||a==='p15'){const d=a==='p15'?15:-15;if(A.left!=null){A.left=Math.max(1,A.left+d);draw()}else A.end+=d*1e3;keep();tick()}
  if(a==='done'){tone(700,.08);logSet()}
  if(a==='stop')logSet(Math.max(1,Math.round(A.tot-left())));
  if(a==='later'){snap();A.steps.splice(A.i,1);let j=A.steps.length;while(j&&A.steps[j-1].ph!=='lift')j--;A.steps.splice(j,0,s);enter()}
  if(a==='save')finish()};
-$('undo').onclick=()=>{if(!back.length)return;const t=A.start;let p=JSON.parse(back.pop());p.start=t;A=p;if(['pos','lift','hold'].includes(A.st)){A.st='set';A.left=null}else if(['ready','work','rest'].includes(A.st)&&left()<3)timer(A.tot);key='';keep();draw()};
+$('undo').onclick=()=>{if(!back.length)return;const t=A.start;let p=JSON.parse(back.pop());p.start=t;A=p;if(['set','pos','lift','hold'].includes(A.st)){key='';return hold4()}else if(['ready','work','rest'].includes(A.st)&&left()<3)timer(A.tot);key='';keep();draw()};
 function finish(){const h=clean({start:A.start,end:A.st==='done'?A.end:Date.now(),plan:A.plan,len:A.len,log:A.log});H.push(h);put('hist',H);push(h);stop()}
 function stop(){A=null;back=[];pick=null;put('act',null);try{lock?.release();speechSynthesis.cancel()}catch{}home();scrollTo(0,0)}
 $('quit').onclick=()=>{const n=Object.values(A.log).reduce((a,l)=>a+l.length,0);$('dlgt').textContent=n?`You have logged ${n} sets. Saving keeps them in your history.`:'You have not logged any strength sets yet.';const sf=PLANS[A.plan].soft&&A.i>1;if(sf)$('dlgt').textContent='Save this 柔功 session to your history?';$('dsave').hidden=!n&&!sf;$('dlg').showModal()};
 $('dgo').onclick=()=>$('dlg').close();$('dsave').onclick=()=>{$('dlg').close();finish()};$('ddrop').onclick=()=>{$('dlg').close();stop()};
 $('start').onclick=()=>{const p=plan;A={start:Date.now(),plan:p,len:S.len,steps:steps(p,S.len),i:0,log:{},wu:{},v:{},fm:{}};back=[];tone(700,.08);wake();enter()};
-if(A&&Date.now()-A.start<144e5){A.fm??={};if(['pos','lift','hold'].includes(A.st)){A.st='set';A.left=null}draw();wake()}else{if(A&&Object.keys(A.log||{}).length){A.end=Date.now();H.push(clean({...A,end:A.start+36e5}));put('hist',H)}A=null;put('act',null);home()}
+if(A&&Date.now()-A.start<144e5){A.fm??={};if(['form','set','pos','lift','hold'].includes(A.st)){iv(cur().x);hold4()}else draw();wake()}else{if(A&&Object.keys(A.log||{}).length){A.end=Date.now();H.push(clean({...A,end:A.start+36e5}));put('hist',H)}A=null;put('act',null);home()}
 clips.load().then(()=>{if(!A)home();else if(cur()&&X[cur().x].kf)draw()}).catch(()=>{});
 }
