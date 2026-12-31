@@ -198,7 +198,7 @@ function tick(){if(!A||$('play').hidden)return;const t=Math.floor(((A.st==='done
 setInterval(tick,100);
 /* moving figures: in a session they follow the timer, elsewhere they loop */
 const calm=matchMedia('(prefers-reduced-motion:reduce)');let ff=0;
-const reel=()=>document.querySelectorAll('[data-clip]').forEach(d=>{const c=CL[d.dataset.clip],v=d.firstElementChild;if(!c||!v)return;if(!d.dataset.on){d.dataset.on=1;v.onloadedmetadata=()=>{d.style.aspectRatio=v.videoWidth+'/'+v.videoHeight;const L=(c.end-c.start)/rateOf(c),on=d.closest('#play')&&A&&A.st==='work';v.currentTime=c.start+(on?Math.max(0,A.tot-left())%L*rateOf(c):0)};v.src=c.url}
+const reel=()=>document.querySelectorAll('[data-clip]').forEach(d=>{const c=CL[d.dataset.clip],v=d.firstElementChild;if(!c||!v)return;if(!d.dataset.on){d.dataset.on=1;v.onloadedmetadata=()=>{d.style.aspectRatio=v.videoWidth+'/'+v.videoHeight;const L=(c.end-c.start)/rateOf(c),on=d.closest('#play')&&A&&A.st==='work';v.currentTime=c.start+(on?Math.max(0,A.tot-left())%L*rateOf(c):0)};clips.src(c).then(u=>v.src=u)}
  const stop=!d.offsetParent||(d.closest('#play')&&A&&A.st==='work'&&A.left!=null);v.playbackRate=rateOf(c);if(v.readyState&&(v.ended||v.currentTime>=c.end-.05||v.currentTime<c.start-.5))v.currentTime=c.start;if(stop){if(!v.paused)v.pause()}else if(v.paused&&v.readyState>1)v.play().catch(()=>{})});
 const film=t=>{requestAnimationFrame(film);if(t-ff<33||document.hidden)return;ff=t;reel();document.querySelectorAll('[data-fig]').forEach(d=>{if(!d.offsetParent)return;const x=d.dataset.fig,run=A&&A.st==='work'&&d.closest('#play');if(calm.matches&&!run)return;const u=run?Math.max(0,A.tot-left()):t/1000;d.firstElementChild.outerHTML=FIG.svg(x,calm.matches?u-u%1:u)})};
 requestAnimationFrame(film);
