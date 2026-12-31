@@ -17,5 +17,17 @@ window.CLIPS={
  "yu1": {"file": "yu1.mp4", "start": 0, "end": 10.26, "src": "", "rate": 0.8, "thumb": "yu1.jpg", "bt": [[0, "in"], [1.6, ""], [3.9, "out"], [5.03, "in"], [6.5, ""], [8.5, "out"]], "blob": 1},
  "yu2": {"file": "yu2.mp4", "start": 0, "end": 15.96, "src": "", "rate": 0.8, "thumb": "yu2.jpg", "bt": [[0, ""], [3.53, "in"], [5.43, "out"], [7.77, ""], [11.3, "in"], [13.0, "out"], [15.3, ""]], "blob": 1},
  "ni1": {"file": "ni1.mp4", "start": 0, "end": 15.33, "src": "", "rate": 0.8, "thumb": "ni1.jpg", "bt": [[0, "in"], [2.73, "out"], [4.33, "in"], [6.43, "out"], [7.77, "in"], [9.97, "out"], [11.17, "in"], [13.77, "out"]], "blob": 1},
- "ni2": {"file": "ni2.mp4", "start": 0, "end": 12.06, "src": "", "rate": 0.8, "thumb": "ni2.jpg", "bt": [[0, "in"], [1.8, "out"], [3.4, "in"], [5.84, "out"], [8.21, "in"], [10.78, "out"]], "blob": 1}
+ "ni2": {"file": "ni2.mp4", "start": 0, "end": 12.06, "src": "", "rate": 0.8, "thumb": "ni2.jpg", "bt": [[0, "in"], [1.8, "out"], [3.4, "in"], [5.84, "out"], [8.21, "in"], [10.78, "out"]], "blob": 1},
+ "yj1": {"file": "yj1.mp4", "start": 0, "end": 9.56, "src": "", "rate": 1, "thumb": "yj1.jpg", "bt": [[0, ""], [0.5, "in"], [4.3, ""], [7.3, "out"]], "blob": 1},
+ "yj2": {"file": "yj2.mp4", "start": 0, "end": 14.76, "src": "", "rate": 1, "thumb": "yj2.jpg", "bt": [[0, "in"], [6.2, "out"], [11.0, ""]], "blob": 1},
+ "yj3": {"file": "yj3.mp4", "start": 0, "end": 9.36, "src": "", "rate": 1, "thumb": "yj3.jpg", "bt": [[0, "out"], [5.98, "in"]], "blob": 1},
+ "yj4": {"file": "yj4.mp4", "start": 0, "end": 13.06, "src": "", "rate": 0.7, "thumb": "yj4.jpg", "bt": [[0, ""], [1.4, "out"], [3.6, "in"], [6.0, "out"], [9.2, "in"], [11.8, "out"]], "blob": 1},
+ "yj5": {"file": "yj5.mp4", "start": 0, "end": 17.76, "src": "", "rate": 0.9, "thumb": "yj5.jpg", "bt": [[0, ""], [1.92, "in"], [5.4, "out"], [8.5, ""], [12.8, "in"], [16.1, "out"]], "blob": 1},
+ "yj6": {"file": "yj6.mp4", "start": 0, "end": 11.16, "src": "", "rate": 1, "thumb": "yj6.jpg", "bt": [[0, ""], [2, "in"], [5, "out"], [8.9, "in"]], "blob": 1},
+ "yj7": {"file": "yj7.mp4", "start": 0, "end": 26.46, "src": "", "rate": 0.9, "thumb": "yj7.jpg", "bt": [[0, ""], [1.42, "out"], [6.22, "in"], [12.42, "out"], [15.12, "in"], [19.92, "out"], [22.52, "in"], [24.92, "out"]], "blob": 1},
+ "yj8": {"file": "yj8.mp4", "start": 0, "end": 7.16, "src": "", "rate": 0.8, "thumb": "yj8.jpg", "bt": [[0, "out"], [4.4, "in"]], "blob": 1},
+ "yj9": {"file": "yj9.mp4", "start": 0, "end": 37.36, "src": "", "rate": 1, "thumb": "yj9.jpg", "bt": [[0, "in"], [6.2, "out"], [10, ""], [12, "in"], [14, "out"], [15.2, "in"], [18, "out"], [19.8, ""], [21.3, "in"], [25, "out"], [28, "in"], [31.5, "out"], [33.5, "in"], [35.2, "out"]], "blob": 1},
+ "yj10": {"file": "yj10.mp4", "start": 0, "end": 38.93, "src": "", "rate": 1, "thumb": "yj10.jpg", "bt": [[0, "in"], [1.85, "out"], [3.65, "in"], [5.85, "out"], [8.85, ""], [10.97, "out"], [14.29, "in"], [16.69, ""], [20.49, "in"], [22.29, "out"], [24.09, "in"], [25.89, "out"], [28.09, ""], [30.79, "out"], [34.39, "in"], [37.49, ""]], "blob": 1},
+ "yj11": {"file": "yj11.mp4", "start": 0, "end": 13.56, "src": "", "rate": 1, "thumb": "yj11.jpg", "bt": [[0, "out"], [4.92, "in"], [8.67, "out"], [12.32, "in"]], "blob": 1},
+ "yj12": {"file": "yj12.mp4", "start": 0, "end": 32.56, "src": "", "rate": 1, "thumb": "yj12.jpg", "bt": [[0, "out"], [3.9, "in"], [5.3, "out"], [9.1, ""], [10.0, "in"], [12.02, "out"], [16.42, "in"], [18.82, ""], [21.02, "out"], [24.62, "in"], [26.42, ""], [27.62, "in"], [30.02, "out"]], "blob": 1}
 };

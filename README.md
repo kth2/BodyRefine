@@ -3,7 +3,7 @@
 A phone workout coach that runs offline: warm-up, dumbbell and pull-up strength work, cool-down.
 
 - **Plans:** full body (A, B), body part (chest, back, shoulders, arms, legs, core) and combo sets (push, pull, chest + back, biceps + triceps, shoulders + arms, legs + core), each in a shorter and a longer version.
-- **东方功法:** 八段锦 (8 moves), 五禽戏 (10), and tai chi basics (4), each with a breathing guide; moves without a video show an animated figure. Two 刚柔并济 plans use them as warm-up and cool-down around the weights.
+- **东方功法:** 八段锦 (8 moves), 五禽戏 (10), 易筋经 (12) and tai chi basics (4), each with a breathing guide; moves without a video show an animated figure. Two 刚柔并济 plans use them as warm-up and cool-down around the weights.
 - **Weekly plan:** full body A and B in turn for 2 to 3 days a week, or push, pull, legs in turn. Missed days just move along.
 - **Styles and blocks:** build muscle, get stronger or save time. Every 6 weeks the app suggests a fresh mix of support exercises and keeps the main lifts.
 - **Is it working?** counts sets per muscle over 7 days and flags lifts that have stopped improving.
@@ -26,7 +26,7 @@ Current basis: [ACSM 2026 position stand](https://acsm.org/resistance-training-g
 
 ## Demonstration videos
 
-The 八段锦 and 五禽戏 clips are built in (`clips/`, listed in `bundle.js`), supplied by the app owner. Other moves can play videos imported in the app (Settings, 导入影片包, or one at a time from a move's guide) which stay in the phone's browser. This repo is public, so only add footage here that you own or may publish.
+The 八段锦, 五禽戏 and 易筋经 clips are built in (`clips/`, listed in `bundle.js`), supplied by the app owner. Other moves can play videos imported in the app (Settings, 导入影片包, or one at a time from a move's guide) which stay in the phone's browser. This repo is public, so only add footage here that you own or may publish.
 
 ## Change it
 

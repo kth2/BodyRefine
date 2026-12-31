@@ -90,7 +90,7 @@ function home(){
  const tired=pl.m.filter(m=>L.some(h=>ago(h)<=1&&Object.keys(h.log).length&&PLANS[h.plan].m.includes(m))),lastP=L.filter(h=>h.plan===p).pop();
  $('ttl').textContent=pl.n.split(':')[0];
  $('sub').textContent=pl.soft?'No weights. Slow, relaxed and fine on rest days.':tired.length?`You trained ${tired.join(' and ')} today or yesterday. Rest, or pick another area.`:!z?'Pick a plan. Aim for 2 to 4 days a week, and rest each area for a day.':lastP?`Last done ${ago(lastP)?ago(lastP)+(ago(lastP)===1?' day':' days')+' ago':'today'}. ${wk} workout${wk===1?'':'s'} in the past week.`:`First time on this plan. ${wk} workout${wk===1?'':'s'} in the past week.`;
- const lock=pl.need&&!CL[pl.need];$('start').disabled=!!lock;$('start').textContent=lock?'先导入影片（见 Settings）':'Start';$('vst').textContent=`已有 ${Object.keys(CL).length} / ${Object.values(X).filter(e=>e.kf&&!e.vid).length} 个动作有真人示范。其中 ${Object.values(CL).filter(c=>c.built).length} 个是内置的。你导入的影片只存在这台手机，不会上传。`;$('vclr').hidden=!Object.values(CL).some(c=>!c.built);
+ const lock=pl.need&&!CL[pl.need];$('start').disabled=!!lock;$('start').textContent=lock?'先导入影片（见 Settings）':'Start';$('vst').textContent=`已有 ${Object.keys(CL).length} / ${Object.keys(X).filter(k=>X[k].kf&&k!=='tj24').length} 个动作有真人示范。其中 ${Object.values(CL).filter(c=>c.built).length} 个是内置的。你导入的影片只存在这台手机，不会上传。`;$('vclr').hidden=!Object.values(CL).some(c=>!c.built);
  $('soft').hidden=!!pl.soft||!L.some(h=>!PLANS[h.plan].soft&&ago(h)<=1);$('soft').textContent=`休息日练柔功：${PLANS[nextSoft(L)].n.split(':')[0]}，${total(nextSoft(L),45)} min`;$('soft').dataset.v=nextSoft(L);
  $('hph').outerHTML=pic(l.find(s=>s.ph==='lift'||s.ph==='flow').x).replace('class="ph','id="hph" class="ph');
  $('cat').innerHTML=Object.entries(GROUPS).map(([k,t])=>`<button data-v="${k}" aria-pressed="${k===pl.g}">${t}</button>`).join('');
@@ -146,7 +146,7 @@ const secZh=n=>(n===2?'两':n)+'秒',cueZh=(k,s)=>s<1.5?(k==='in'?'吸':'呼'):(
 /* a steady rhythm: a seconds in, b seconds out */
 const rhythm=(t,a,b,voice)=>{t=Math.max(0,t);const c=t%(a+b),r=Math.floor(t/(a+b));c<a?ball('in',a-c,r,voice):ball('out',a+b-c,r,voice)};
 const bOf=p=>p.br==='Breathe in'?'in':p.br==='Breathe out'?'out':'hold';
-const breathText=x=>{const e=X[x];if(e.kf)return'<h3>呼吸</h3><p>起吸落呼，开吸合呼，蓄力时吸，发力时呼。跟不上就自然呼吸，不要憋气。</p>';
+const breathText=x=>{const e=X[x];if(e.bn)return`<h3>呼吸</h3><p>${e.bn}跟不上就自然呼吸，不要憋气。</p>`;if(e.kf)return'<h3>呼吸</h3><p>起吸落呼，开吸合呼，蓄力时吸，发力时呼。跟不上就自然呼吸，不要憋气。</p>';
  if(e.t)return`<h3>呼吸 Breathing</h3><p>Out on the hard part (${e.t.b.toLowerCase()}), in on the way back (${e.t.a.toLowerCase()}). Do not hold your breath through a whole rep.</p>`;
  if(e.k==='hold')return'<h3>呼吸 Breathing</h3><p>Small, steady breaths: 3 seconds in, 3 seconds out.</p>';const[a,b]=e.b||[4,6];return`<h3>呼吸 Breathing</h3><p>${a} seconds in, ${b} seconds out${e.b?'':', through the nose if you can'}.</p>`};
 const cur=()=>A.steps[A.i],keep=()=>put('act',A),snap=()=>{back.push(JSON.stringify(A));if(back.length>60)back.shift()};
