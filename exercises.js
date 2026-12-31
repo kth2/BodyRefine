@@ -5,14 +5,14 @@
    z zoom [x%, y%, scale], pf photo frame for posture points, pts [x%, y%, cue], set how to set up, bad mistakes, feel muscles */
 const T=(a,b,end,up=0,h=1,z=0)=>({a,b,end,up,h,z});
 const X={
-march:{n:'High-knee march',p:'Standing_Hip_Circles',pc:1,pace:'One knee every second',c:['Stand tall, do not lean back','Knee to hip height, foot flexed','Swing the opposite arm']},
-shc:{n:'Shoulder circles',p:'Shoulder_Circles',pc:1.5,pace:'3 seconds per circle',c:['Lift up, roll back, press down','Keep your chin level','Change direction halfway']},
-arm:{n:'Arm circles',p:'Arm_Circles',pc:1,pace:'2 seconds per circle',c:['Arms straight out, shoulders low','Ribs down, do not arch your back','Small circles first, then bigger']},
-chest:{n:'Chest openers',p:'Dynamic_Chest_Stretch',pc:1,pace:'1 second open, 1 second crossed',c:['Arms at chest height','Move from the shoulder blades','Smooth swing, no jerking']},
-cat:{n:'Cat stretch',p:'Cat_Stretch',pc:3,pace:'3 seconds up, 3 seconds down',c:['Hands under shoulders, knees under hips','Breathe out and round your back','Breathe in and relax it flat']},
-wgs:{n:'Lunge and reach',p:'Worlds_Greatest_Stretch',pc:3,pace:'3 seconds down, 3 seconds up',c:['Long step, front foot flat','Back leg strong and straight','Lower your elbow inside the front foot']},
-bws:{n:'Bodyweight squat',p:'Bodyweight_Squat',pc:2,pace:'2 seconds down, 2 seconds up',c:['Feet shoulder-width, toes slightly out','Sit down and back, chest up','Knees follow your toes']},
-inch:{n:'Inchworm',p:'Inchworm',pc:4,pace:'4 seconds out, 4 seconds back',c:['Bend from the hips, legs nearly straight','Walk your hands to a push-up position','Do not let your hips sag at the bottom']},
+march:{b:[4,4],n:'High-knee march',p:'Standing_Hip_Circles',pc:1,pace:'One knee every second',c:['Stand tall, do not lean back','Knee to hip height, foot flexed','Swing the opposite arm']},
+shc:{b:[1.5,1.5],n:'Shoulder circles',p:'Shoulder_Circles',pc:1.5,pace:'3 seconds per circle',c:['Lift up, roll back, press down','Keep your chin level','Change direction halfway']},
+arm:{b:[4,4],n:'Arm circles',p:'Arm_Circles',pc:1,pace:'2 seconds per circle',c:['Arms straight out, shoulders low','Ribs down, do not arch your back','Small circles first, then bigger']},
+chest:{b:[2,2],n:'Chest openers',p:'Dynamic_Chest_Stretch',pc:1,pace:'1 second open, 1 second crossed',c:['Arms at chest height','Move from the shoulder blades','Smooth swing, no jerking']},
+cat:{b:[3,3],n:'Cat stretch',p:'Cat_Stretch',pc:3,pace:'3 seconds up, 3 seconds down',c:['Hands under shoulders, knees under hips','Breathe out and round your back','Breathe in and relax it flat']},
+wgs:{b:[3,3],n:'Lunge and reach',p:'Worlds_Greatest_Stretch',pc:3,pace:'3 seconds down, 3 seconds up',c:['Long step, front foot flat','Back leg strong and straight','Lower your elbow inside the front foot']},
+bws:{b:[2,2],n:'Bodyweight squat',p:'Bodyweight_Squat',pc:2,pace:'2 seconds down, 2 seconds up',c:['Feet shoulder-width, toes slightly out','Sit down and back, chest up','Knees follow your toes']},
+inch:{b:[4,4],n:'Inchworm',p:'Inchworm',pc:4,pace:'4 seconds out, 4 seconds back',c:['Bend from the hips, legs nearly straight','Walk your hands to a push-up position','Do not let your hips sag at the bottom']},
 squat:{n:'Dumbbell squat',p:'Dumbbell_Squat',k:'db',lo:8,hi:12,rest:75,wu:1,t:T('Lower','Stand up',1),z:[50,80,1.1],pf:1,
  pts:[[48,53,'Chest up, eyes forward'],[43,73,'Knees follow your toes'],[44,90,'Whole foot flat on the floor']],
  set:['Feet shoulder-width, toes turned out a little','Dumbbells hang at your sides, palms in','Big breath in, brace as if for a poke in the belly'],bad:['Knees falling inwards','Heels lifting','Rounding your lower back at the bottom'],feel:'front of thighs and glutes'},

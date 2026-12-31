@@ -4,7 +4,7 @@ const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#
 const READY=10,POS=8,SWAP=8,WU=8,CHG=12,INTRO=25;
 /* ---------- storage: this browser, plus the artifact's own database when there is one ---------- */
 const mem={},get=(k,d)=>{try{const v=localStorage.getItem('gym.'+k);return v?JSON.parse(v):d}catch{return mem[k]??d}},put=(k,v)=>{mem[k]=v;try{localStorage.setItem('gym.'+k,JSON.stringify(v))}catch{}};
-let S={pull:'as',inc:2.5,low:2,style:'muscle',mix:0,blk:0,prog:'fb',voice:true,beep:true,len:45,...get('set',{})},H=get('hist',[]),A=get('act',null),pick=null,db=null,back=[];
+let S={pull:'as',inc:2.5,low:2,bv:true,style:'muscle',mix:0,blk:0,prog:'fb',voice:true,beep:true,len:45,...get('set',{})},H=get('hist',[]),A=get('act',null),pick=null,db=null,back=[];
 const live=()=>H.filter(h=>!h.del).sort((a,b)=>a.start-b.start);
 const clean=h=>{const o={id:'s'+(+h.start||0),start:+h.start||0,end:+h.end||0,plan:Object.hasOwn(PLANS,h.plan)?h.plan:'A',len:+h.len===60?60:45,log:{}};if(h.del)o.del=true;for(const x in h.log||{})if(Object.hasOwn(X,x)&&Array.isArray(h.log[x]))o.log[x]=h.log[x].map(s=>({w:+s.w||0,r:+s.r||0}));return o};
 const merge=l=>{for(const r of l){const h=clean(r);if(!h.start)continue;const i=H.findIndex(q=>q.id===h.id);if(i<0)H.push(h);else if(h.del)H[i]=h}put('hist',H)};
@@ -51,7 +51,7 @@ const src=(x,i)=>window.PHOTOS?.[X[x].p+'.'+i]||`img/${X[x].p}.${i}.jpg`,zm=x=>{
 const pic=(x,cls='')=>{if(X[x].kf)return figs(x);const f=X[x].f||[0,1],pc=X[x].pc;return`<div class="ph ${f[1]?'two':''} ${cls}"${pc?` style="--c:${pc*2}s"`:''}>${f.map(i=>`<img src="${src(x,i)}"${zm(x)} alt="${i===f[0]?esc(X[x].n):''}">`).join('')}</div>`};
 const posture=x=>{const e=X[x],[a,b,k]=e.z||[50,50,1];return`<div class="ph post"><img src="${src(x,e.pf)}"${zm(x)} alt="${esc(e.n)}, key position">${e.pts.map((p,i)=>`<i style="left:${a+(p[0]-a)*k}%;top:${b+(p[1]-b)*k}%">${i+1}</i>`).join('')}</div>`};
 const points=x=>`<ol class="pts">${X[x].pts.map(p=>`<li>${esc(p[2])}</li>`).join('')}</ol>`,ul=l=>`<ul>${l.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>`;
-const guide=x=>{const e=X[x];if(e.kf)return`<h1>${esc(e.n)}</h1><p class="mute">${e.fam}${CL[x]?.src?'，示范：'+esc(CL[x].src):''}</p><h3>动作顺序</h3><ol class="kf">${e.kf.map(k=>`<li>${k[1]}<small>${k[0]} 秒${k[2]?k[2]==='in'?'，吸气':'，呼气':''}</small></li>`).join('')}</ol>${e.mir?'<p>然后换另一边，左右各一次算一遍。</p>':''}<h3>要领</h3>${ul(e.c)}<h3>常见错误</h3><p>${e.avoid}</p>${e.vid?'':`<h3>真人示范影片</h3><div id="ownv" data-x="${x}"><label class="file line">${CL[x]?'换成我手机里的影片':'加入我手机里的影片'}<input type="file" id="ownf" accept="video/*"></label>${CL[x]&&!CL[x].built?'<button class="line" id="owndel">移除影片</button>':''}</div>`}`;return e.pts?`<h1>${esc(e.n)}</h1>${points(x)}<h3>Get set</h3>${ul(e.set)}<h3>Tempo</h3><p>${e.t?tempo(e)+'. Breathe out as you lift.':'Hold still for '+e.s+' s and keep breathing.'}</p><h3>Avoid</h3>${ul(e.bad)}<h3>Feel it in</h3><p>${esc(e.feel)}</p>`:`<h1>${esc(e.n)}</h1>${ul(e.c)}<h3>Pace</h3><p>${e.pace||'Slow breaths: 4 seconds in, 6 seconds out'}</p>`};
+const guide=x=>{const e=X[x];if(e.kf)return`<h1>${esc(e.n)}</h1><p class="mute">${e.fam}${CL[x]?.src?'，示范：'+esc(CL[x].src):''}</p><h3>动作顺序</h3><ol class="kf">${e.kf.map(k=>`<li>${k[1]}<small>${k[0]} 秒${k[2]?k[2]==='in'?'，吸气':'，呼气':''}</small></li>`).join('')}</ol>${e.mir?'<p>然后换另一边，左右各一次算一遍。</p>':''}${breathText(x)}<h3>要领</h3>${ul(e.c)}<h3>常见错误</h3><p>${e.avoid}</p>${e.vid?'':`<h3>真人示范影片</h3><div id="ownv" data-x="${x}"><label class="file line">${CL[x]?'换成我手机里的影片':'加入我手机里的影片'}<input type="file" id="ownf" accept="video/*"></label>${CL[x]&&!CL[x].built?'<button class="line" id="owndel">移除影片</button>':''}</div>`}`;return e.pts?`<h1>${esc(e.n)}</h1>${points(x)}${breathText(x)}<h3>Get set</h3>${ul(e.set)}<h3>Tempo</h3><p>${e.t?tempo(e)+'.':'Hold still for '+e.s+' s and keep breathing.'}</p><h3>Avoid</h3>${ul(e.bad)}<h3>Feel it in</h3><p>${esc(e.feel)}</p>`:`<h1>${esc(e.n)}</h1>${ul(e.c)}${e.pace?`<h3>Pace</h3><p>${e.pace}</p>`:''}${breathText(x)}`};
 const day=t=>{const d=new Date(t);d.setHours(0,0,0,0);return+d};
 const fmt=t=>new Date(t).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
 let plan='A';
@@ -98,10 +98,10 @@ function home(){
  $('len').innerHTML=[45,60].map(v=>`<button data-v="${v}" aria-pressed="${v===S.len}">${total(p,v)} min</button>`).join('');
  const m=['warm','lift','cool','flow'].map(q=>mins(l,q));$('tl').innerHTML=m.map((v,i)=>!v?'':`<span class="${'abce'[i]}" style="flex:${v}">${v} min</span>`).join('');
  $('est').textContent=pl.soft?'Follow the figure and the breath. Left plus right counts as one 遍.':'Warm-up, workout and cool-down, with rests at the set tempo.';
- $('list').innerHTML=[['warm','Warm-up'],['lift','Workout'],['flow','动作'],['cool','Cool-down']].map(([q,t])=>{if(!l.some(s=>s.ph===q))return'';const r=l.filter(s=>s.ph===q).map(s=>s.pair?`<div class="pair"><p>Combo, ${s.n} rounds: no rest between the two</p>${s.pair.map(x=>row(x,q,s)).join('')}</div>`:row(s.x,q,s)).join('');return q==='lift'||q==='flow'?`<h2>${t}</h2><p class="mute">Tap an exercise for its posture guide.</p>${r}`:`<details><summary>${t}</summary><div class="in">${r}</div></details>`}).join('');
+ $('list').innerHTML=[['warm','Warm-up'],['lift','Workout'],['flow','动作'],['cool','Cool-down']].map(([q,t])=>{if(!l.some(s=>s.ph===q))return'';const r=l.filter(s=>s.ph===q).map(s=>s.pair?`<div class="pair"><p>Combo, ${s.n} rounds: no rest between the two</p>${s.pair.map(x=>row(x,q,s)).join('')}</div>`:row(s.x,q,s)).join('');return q==='lift'||q==='flow'?`<h2>${t}</h2>${AIM[plan]?`<p class="aim">${AIM[plan]}</p>`:''}<p class="mute">Tap an exercise for its posture guide.</p>${r}`:`<details><summary>${t}</summary><div class="in">${r}</div></details>`}).join('');
  week(L);check(L);
  $('hist').innerHTML=L.length?[...L].reverse().slice(0,40).map(h=>`<details><summary>${fmt(h.start)}, ${PLANS[h.plan].n.split(':')[0]}, ${Math.max(1,Math.round((h.end-h.start)/6e4))} min</summary><div class="in">${Object.entries(h.log).map(([x,s])=>`<p><b>${esc(X[x].n)}</b><br>${s.map(q=>(q.w?q.w+' kg × ':'')+q.r+(X[x].k==='hold'?' s':'')).join(', ')}</p>`).join('')||`<p>${PLANS[h.plan].soft?'柔功 session.':'No strength sets logged.'}</p>`}<button class="line" data-del="${esc(h.id)}">Delete</button></div></details>`).join(''):'<p class="mute">Nothing yet. Each workout you finish is listed here, and it sets your weights for next time.</p>';
- $('pull').value=S.pull;$('inc').value=S.inc;$('prog').value=S.prog;$('style').value=S.style;$('mix').value=S.mix;$('rev').textContent='Plans last reviewed: '+REVIEW+'.';$('low').value=S.low;$('slow').checked=!!S.slow;$('voice').checked=S.voice;$('beep').checked=S.beep}
+ $('pull').value=S.pull;$('inc').value=S.inc;$('prog').value=S.prog;$('style').value=S.style;$('mix').value=S.mix;$('rev').textContent='Plans last reviewed: '+REVIEW+'.';$('low').value=S.low;$('slow').checked=!!S.slow;$('bv').checked=S.bv;$('voice').checked=S.voice;$('beep').checked=S.beep}
 const save=()=>{put('set',S);home()};
 $('cat').onclick=e=>{const v=e.target.dataset.v;if(v&&v!==PLANS[plan].g){pick=Object.keys(PLANS).find(k=>PLANS[k].g===v);home()}};
 $('plans').onclick=e=>{const b=e.target.closest('[data-v]');if(b){pick=b.dataset.v;home()}};
@@ -123,6 +123,7 @@ $('prog').onchange=e=>{S.prog=e.target.value;pick=null;save()};
 $('low').onchange=e=>{S.low=+e.target.value;save()};
 $('list').onclick=e=>{const x=e.target.closest('[data-x]')?.dataset.x;if(x)showGuide(x)};$('fgx').onclick=()=>$('fg').close();
 $('slow').onchange=e=>{S.slow=e.target.checked;save()};
+$('bv').onchange=e=>{S.bv=e.target.checked;save()};
 $('voice').onchange=e=>{S.voice=e.target.checked;save()};$('beep').onchange=e=>{S.beep=e.target.checked;save()};
 $('hist').onclick=e=>{const b=e.target.closest('[data-del]');if(!b)return;if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Tap again to delete';return}const h=H.find(q=>q.id===b.dataset.del);h.del=true;h.log={};put('hist',H);push(h);home()};
 $('exp').onclick=async()=>{const t=JSON.stringify(live());$('bk').value=t;try{await navigator.clipboard.writeText(t);$('bkm').textContent='Copied.'}catch{$('bk').select();$('bkm').textContent='Select the text above and copy it.'}};
@@ -135,6 +136,18 @@ const wake=async()=>{try{if(A&&!document.hidden)lock=await navigator.wakeLock?.r
    st: ready > work (timed moves); set (weight and posture, counts down) > lift or hold > rest > pos > lift ... (strength); done.
    Everything moves on by itself. A.left holds the seconds left while paused ---------- */
 let key='';
+/* ---------- breathing: one guide for every move. The ball grows on the in-breath and shrinks on the out-breath ---------- */
+const isB=x=>/^s\d$/.test(x);
+const BALL='<div class="breath" id="bb"><i><u></u></i><p><b></b><span></span></p></div>';
+const BTX={in:'吸气 Breathe in',out:'呼气 Breathe out',hold:'稳住 Stay tight','':'自然呼吸 Breathe normally'};
+function ball(k,left,id,voice,num){const d=$('bb');if(!d)return;d.querySelector('span').textContent=num||(k?Math.max(1,Math.ceil(left-1e-6)):'');const q=id+k;if(d.dataset.q===q)return;const fresh=!d.dataset.q;d.dataset.q=q;d.querySelector('b').textContent=BTX[k];
+ const u=d.querySelector('u');if(fresh&&k==='out'){u.style.transform='scale(1)';u.offsetWidth}if(k!=='hold'){u.style.transition=`transform ${Math.max(.3,left)}s linear`;u.style.transform=`scale(${k==='in'?1:k==='out'?.35:.65})`}if(voice&&S.bv&&k&&k!=='hold')say(voice==='zh'?(k==='in'?'吸':'呼'):k==='in'?'In':'Out')}
+/* a steady rhythm: a seconds in, b seconds out */
+const rhythm=(t,a,b,voice)=>{t=Math.max(0,t);const c=t%(a+b),r=Math.floor(t/(a+b));c<a?ball('in',a-c,r,voice):ball('out',a+b-c,r,voice)};
+const bOf=p=>p.br==='Breathe in'?'in':p.br==='Breathe out'?'out':'hold';
+const breathText=x=>{const e=X[x];if(isB(x))return'';if(e.kf)return'<h3>呼吸</h3><p>起吸落呼，开吸合呼，蓄力时吸，发力时呼。跟不上就自然呼吸，不要憋气。</p>';
+ if(e.t)return`<h3>呼吸 Breathing</h3><p>Out on the hard part (${e.t.b.toLowerCase()}), in on the way back (${e.t.a.toLowerCase()}). Do not hold your breath through a whole rep.</p>`;
+ if(e.k==='hold')return'<h3>呼吸 Breathing</h3><p>Small, steady breaths: 3 seconds in, 3 seconds out.</p>';const[a,b]=e.b||[4,6];return`<h3>呼吸 Breathing</h3><p>${a} seconds in, ${b} seconds out${e.b?'':', through the nose if you can'}.</p>`};
 const cur=()=>A.steps[A.i],keep=()=>put('act',A),snap=()=>{back.push(JSON.stringify(A));if(back.length>60)back.shift()};
 const timer=s=>{A.end=Date.now()+s*1000;A.tot=s;A.left=null},left=()=>A.left??Math.max(0,(A.end-Date.now())/1000);
 const isWu=x=>X[x].wu&&!A.wu[x]&&cur()?.pair?.[1]!==x,reps=x=>isWu(x)?WU:Math.max(1,Math.round(A.v[x].r));
@@ -157,16 +170,16 @@ const el=()=>A.left!=null?A.el:(Date.now()-A.t0)/1000;
 function where(t){const s=cur(),e=X[s.x],P=phases(e),c=cyc(e),r=reps(s.x),two=e.side&&!e.alt,half=r*c;let side=0;
  if(two&&t>=half){if(t<half+SWAP)return{swap:Math.ceil(half+SWAP-t),done:r,r};t-=half+SWAP;side=1}
  const N=e.alt?r*2:r,k=Math.floor(t/c);if(k>=N)return{end:1,done:r,r};let q=t-k*c,i=0;while(q>=P[i].s){q-=P[i].s;i++}
- return{k,i,p:P[i],n:Math.ceil(P[i].s-q-1e-6),r,rep:e.alt?Math.floor(k/2)+1:k+1,side:e.alt?k%2:side,done:e.alt?Math.floor(k/2):k}}
+ return{k,i,left:P[i].s-q,p:P[i],n:Math.ceil(P[i].s-q-1e-6),r,rep:e.alt?Math.floor(k/2)+1:k+1,side:e.alt?k%2:side,done:e.alt?Math.floor(k/2):k}}
 function pace(){const s=cur(),e=X[s.x],w=where(el());if(w.end){tone(990,.4);buzz();return logSet(reps(s.x))}
- const id=w.swap?'swap':w.side+'.'+w.k+'.'+w.i;$('cnt').textContent=w.swap||w.n;if(id===key)return;
+ const id=w.swap?'swap':w.side+'.'+w.k+'.'+w.i;if(w.swap)ball('',0,'sw',0,w.swap);else ball(bOf(w.p),w.left,id);if(id===key)return;
  const fresh=key==='';key=id;
- if(w.swap){$('wrd').textContent='Switch sides';$('brt').textContent='Same weight, other side';tone(660,.3);buzz();say('Switch sides');return}
- const sd=e.side?(w.side?', second side':', first side'):'';$('wrd').textContent=w.p.w;$('brt').textContent=w.p.br;$('rep').textContent=`Rep ${w.rep} of ${w.r}${sd}`;
+ if(w.swap){$('wrd').textContent='Switch sides';tone(660,.3);buzz();say('Switch sides');return}
+ const sd=e.side?(w.side?', second side':', first side'):'';$('wrd').textContent=w.p.w;$('rep').textContent=`Rep ${w.rep} of ${w.r}${sd}`;
  const d=w.p.s*.9+'s',im=document.querySelectorAll('#mid .ph img')[1];if(im){im.style.transition=fresh?'none':`opacity ${d} linear`;im.style.opacity=w.p.f}
  const m=$('dot');m.style.transition=`top ${d} linear`;m.style.top=w.p.at==='t'?'0%':'100%';
  tone(w.p.at==='t'?(w.i===1?580:780):w.i===1?580:430,.1);
- if(w.i===0){const c=e.pts[w.k%3][2];$('tip').textContent=c;say(w.rep===w.r&&!e.alt?'Last one':w.k%3===1?w.rep+'. '+c:String(w.rep))}}
+ if(w.i===0){const c=e.pts[w.k%3][2];$('tip').textContent=c;const b=S.bv&&bOf(w.p)!=='hold'?', '+bOf(w.p):'';say(w.rep===w.r&&!e.alt?'Last one'+b:w.k===1?w.rep+'. '+c:w.rep+b)}else if(S.bv&&w.k!==1&&bOf(w.p)!=='hold')say(bOf(w.p)==='in'?'In':'Out')}
 const mmss=n=>n>=60?Math.floor(n/60)+':'+String(n%60).padStart(2,'0'):n;
 function tick(){if(!A||$('play').hidden)return;const t=Math.floor(((A.st==='done'?A.end:Date.now())-A.start)/1000);$('clock').textContent=`${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`;
  if(A.left!=null)return;if(A.st==='lift')return pace();if(!['ready','work','set','pos','hold','rest'].includes(A.st))return;
@@ -174,9 +187,12 @@ function tick(){if(!A||$('play').hidden)return;const t=Math.floor(((A.st==='done
  if(A.st==='work'){if(s.b&&!A.sw&&l<=A.tot/2){A.sw=1;tone(660,.3);buzz();say('Switch sides');$('sw').textContent='Now the other side'}
   if(e.kf&&CL[s.x]){const c=CL[s.x],L=A.tot/s.n,r=Math.min(s.n,Math.floor(q/L)+1);$('fr').textContent=`跟着影片做，第 ${r} 轮，共 ${s.n} 轮`;$('fb').textContent=mmss(n);
    if(s.x==='tj24'){const v=document.querySelector('#mid video'),p=FIG.at('tj24',Math.max(0,(v?.currentTime||0)-c.start));$('fw').textContent=p.w;if(p.i!==key){key=p.i;say(p.w)}}else{const i=Math.floor(q/12);if(i!==key){key=i;if(i&&n>4)say(e.c[i%e.c.length])}}}
-  else if(e.kf){const p=FIG.at(s.x,q),r=Math.min(s.n,Math.floor(q/e.one)+1),id=r+'.'+p.i;$('fw').textContent=p.w;$('fb').textContent=(p.br==='in'?'吸气 ':p.br==='out'?'呼气 ':'停 ')+p.left;$('fr').textContent=`第 ${r} 遍，共 ${s.n} 遍${e.mir?p.half?'，另一边':'，第一边':''}`;if(id!==key){key=id;tone(p.br==='in'?520:p.br==='out'?390:450,.12);say(p.w+(r===1&&p.br?p.br==='in'?'，吸气':'，呼气':''))}}
-  else if(e.pc){const b=Math.floor(q/e.pc);if(b!==key){key=b;if(n>3)tone(b%2?520:430,.05)}}else{const c=q%10,i=c<4;$('brt').textContent=i?`Breathe in, ${Math.ceil(4-c)}`:`Breathe out, ${Math.ceil(10-c)}`}}
- if(A.st==='hold'){const i=Math.floor(q/8)%3;if(i!==key){key=i;$('tip').textContent=e.pts[i][2];if(q>2)say(e.pts[i][2])}}
+  else if(e.kf){const p=FIG.at(s.x,q),r=Math.min(s.n,Math.floor(q/e.one)+1),id=r+'.'+p.i;$('fw').textContent=p.w;$('fb').textContent=(p.br==='in'?'吸气 ':p.br==='out'?'呼气 ':'停 ')+p.left;$('fr').textContent=`第 ${r} 遍，共 ${s.n} 遍${e.mir?p.half?'，另一边':'，第一边':''}`;if(id!==key){key=id;tone(p.br==='in'?520:p.br==='out'?390:450,.12);say(p.w+(p.br&&(r===1||S.bv&&!isB(s.x))?p.br==='in'?'，吸气':'，呼气':''))}}
+  else if(e.pc){const b=Math.floor(q/e.pc);if(b!==key){key=b;if(n>3)tone(b%2?520:430,.05)}}else rhythm(q,4,6,'en');
+  if(e.b)rhythm(q,e.b[0],e.b[1],e.b[0]>2&&'en');
+  if(e.kf&&!isB(s.x)){const c=CL[s.x],L=BT[s.x];if(!c){const p=FIG.at(s.x,q);ball(p.br,p.rem,Math.floor(q/e.one)+'.'+p.i)}else if(L&&c.built){const v=document.querySelector('#mid video'),t=Math.max(0,(v?.currentTime||0)-c.start);let i=L.length-1;while(i&&L[i][0]>t)i--;ball(L[i][1],((i+1<L.length?L[i+1][0]:c.end-c.start)-t)/rateOf(c),i,'zh')}else ball('',0,'n')}}
+ if(A.st==='rest'&&!A.chg)rhythm(q,4,6);
+ if(A.st==='hold'){rhythm(q,3,3);const i=Math.floor(q/8)%3;if(i!==key){key=i;$('tip').textContent=e.pts[i][2];if(q>2)say(e.pts[i][2])}}
  if(n!==A.n){A.n=n;if(n<=3&&n>0)tone(600,.1);if(A.st==='rest'&&n===10&&A.tot>20)say('Ten seconds. Get ready')}
  if(l<=0){tone(990,.4);buzz();if(A.st==='ready'){snap();A.st='work';A.sw=0;key='';timer(s.s);if(!X[s.x].kf)say('Go');keep();draw()}else if(A.st==='work'){snap();next()}else if(A.st==='pos'||A.st==='set')begin();else if(A.st==='hold')logSet(A.tot);else{snap();toSet(1)}}}
 setInterval(tick,100);
@@ -202,17 +218,17 @@ function draw(){const P=$('play'),s=cur();$('home').hidden=true;P.hidden=false;
  if(A.st==='done'){const n=Object.values(A.log).reduce((a,l)=>a+l.length,0);M.innerHTML=`<div class="txt"><h1>Workout complete</h1><p class="num big">${Math.max(1,Math.round((A.end-A.start)/6e4))} min</p><p>${PLANS[A.plan].soft?PLANS[A.plan].n.split(':')[0]+' 完成。慢慢走动一两分钟再坐下。':n+' strength sets logged.'}</p>${Object.entries(A.log).map(([x,l])=>`<p style="margin-top:10px"><b>${esc(X[x].n)}</b><br>${l.map(q=>(q.w?q.w+' kg × ':'')+q.r+(X[x].k==='hold'?' s':'')).join(', ')}</p>`).join('')}</div>`;
   B.innerHTML=btn('save','Save workout',1);return tick()}
  const e=X[s.x],done=A.log[s.x]||[],wu=!s.s&&isWu(s.x),hold=e.k==='hold',v=A.v[s.x]||sug(s.x,s.n),num=`<p class="num big" id="big">${mmss(Math.ceil(left()))}</p>`,sets=wu?'Warm-up set':`Set ${done.length+1} of ${s.n}`;
- if(e.kf){M.innerHTML=figs(s.x)+`<div class="txt"><p class="sug" id="fr">${A.left!=null?'Paused':A.st==='ready'?`Get ready: ${s.n} ${CL[s.x]?'轮':'遍'}`:''}</p><h1 id="fw">${A.st==='ready'||CL[s.x]?esc(e.n):''}</h1>${A.st==='ready'?num:CL[s.x]?'<p class="num fb" id="fb"></p><span id="big" hidden></span>':'<p class="num fb" id="fb"></p><p class="mute2"><span id="big"></span> left, '+esc(e.n)+'</p>'}${ul(e.c)}<p style="margin-top:8px"><b>避免：</b>${e.avoid}</p></div>`;
+ if(e.kf){const bb=A.st==='work'&&!isB(s.x);M.innerHTML=figs(s.x)+`<div class="txt${bb?' hasb':''}">${bb?BALL:''}<p class="sug" id="fr">${A.left!=null?'Paused':A.st==='ready'?`Get ready: ${s.n} ${CL[s.x]?'轮':'遍'}`:''}</p><h1 id="fw">${A.st==='ready'||CL[s.x]?esc(e.n):''}</h1>${A.st==='ready'?num:CL[s.x]?'<p class="num fb" id="fb"></p><span id="big" hidden></span>':'<p class="num fb" id="fb"></p><p class="mute2"><span id="big"></span> left, '+esc(e.n)+'</p>'}${ul(e.c)}<p style="margin-top:8px"><b>避免：</b>${e.avoid}</p></div>`;
   B.innerHTML=main()+`<div>${A.st==='ready'?btn('now','Start now'):''}${btn('skip','Skip this one')}</div>`}
- else if(s.s){M.innerHTML=pic(s.x)+`<div class="txt"><h1>${esc(e.n)}</h1>${num}<p class="sug" id="sw">${A.left!=null?'Paused':A.st==='ready'?'Get into position':s.b?(A.sw?'Now the other side':'First side, switch halfway'):'Go'}</p><p class="pc" id="brt">${e.pace||'Slow breaths: 4 in, 6 out'}</p>${ul(e.c)}</div>`;
+ else if(s.s){M.innerHTML=pic(s.x)+`<div class="txt"><h1>${esc(e.n)}</h1>${num}${A.st==='work'?BALL:''}<p class="sug" id="sw">${A.left!=null?'Paused':A.st==='ready'?'Get into position':s.b?(A.sw?'Now the other side':'First side, switch halfway'):'Go'}</p>${e.pace?`<p class="pc">${e.pace}</p>`:''}${ul(e.c)}</div>`;
   B.innerHTML=main()+`<div>${A.st==='ready'?btn('now','Start now'):''}${btn('skip','Skip this one')}</div>`}
  else if(A.st==='rest'){const l=A.last&&A.log[A.last]?.at(-1),lh=l&&X[A.last].k==='hold',nw=!A.fm[s.x];
-  M.innerHTML=`<div class="txt"><h1>${go2?'Paused':A.chg?'Change over':'Rest'}</h1>${num}<p class="sug">Next: ${esc(e.n)}, ${sets.toLowerCase()}</p><div class="steps">${unit(s.x)?st('w',iv(s.x).w,(wu?'Working weight, ':'Next weight, ')+unit(s.x)):''}${l?st('f',l.r,`Last set, ${lh?'seconds held':'reps done'}`):''}</div>${later()}</div>${posture(s.x)}<div class="txt">${nw?points(s.x):`<p><b>Watch for:</b> ${esc(e.bad[done.length%3].toLowerCase())}</p>`}</div>`;
+  M.innerHTML=`<div class="txt"><h1>${go2?'Paused':A.chg?'Change over':'Rest'}</h1>${num}${A.chg?'':BALL}<p class="sug">Next: ${esc(e.n)}, ${sets.toLowerCase()}</p><div class="steps">${unit(s.x)?st('w',iv(s.x).w,(wu?'Working weight, ':'Next weight, ')+unit(s.x)):''}${l?st('f',l.r,`Last set, ${lh?'seconds held':'reps done'}`):''}</div>${later()}</div>${posture(s.x)}<div class="txt">${nw?points(s.x):`<p><b>Watch for:</b> ${esc(e.bad[done.length%3].toLowerCase())}</p>`}</div>`;
   B.innerHTML=main()+`<div>${btn('m15','−15 s')}${btn('p15','+15 s')}${btn('go',A.chg?'I’m ready':'Skip rest')}</div>`}
  else if(A.st==='pos'){M.innerHTML=posture(s.x)+`<div class="txt"><h1>${go2?'Paused':'Get in position'}</h1>${num}${points(s.x)}</div>`;B.innerHTML=main()+`<div>${btn('now2','Start now')}</div>`}
- else if(A.st==='hold'){M.innerHTML=posture(s.x)+`<div class="txt"><h1>${esc(e.n)}</h1>${num}<p class="sug" id="tip">${esc(e.pts[0][2])}</p><p>${go2?'Paused':'Breathe slowly the whole time.'}</p></div>`;B.innerHTML=main()+`<div>${btn('stop','Stop early')}</div>`}
- else if(A.st==='lift'){key='';M.innerHTML=pic(s.x,'paced')+`<div class="txt lift"><div><p class="sug" id="rep"></p><h1 id="wrd"></h1><p class="num big" id="cnt"></p><p class="pc" id="brt"></p></div><div class="rail"><b>Up</b><span><i id="dot"></i></span><b>Down</b></div></div><p class="tip" id="tip"></p>`;
-  B.innerHTML=main()+`<div>${btn('stopl','Stop set here')}</div>`;if(go2){const t=A.left;A.left=null;const z=A.t0;A.t0=Date.now()-A.el*1000;const k=S.voice,b=S.beep;S.voice=S.beep=false;pace();S.voice=k;S.beep=b;A.t0=z;A.left=t;$('brt').textContent='Paused'}}
+ else if(A.st==='hold'){M.innerHTML=posture(s.x)+`<div class="txt"><h1>${esc(e.n)}</h1>${num}<p class="sug" id="tip">${esc(e.pts[0][2])}</p>${go2?'<p>Paused</p>':BALL}</div>`;B.innerHTML=main()+`<div>${btn('stop','Stop early')}</div>`}
+ else if(A.st==='lift'){key='';M.innerHTML=pic(s.x,'paced')+`<div class="txt lift"><div><p class="sug" id="rep"></p><h1 id="wrd"></h1></div><div class="rail"><b>Up</b><span><i id="dot"></i></span><b>Down</b></div></div>${BALL}<p class="tip" id="tip"></p>`;
+  B.innerHTML=main()+`<div>${btn('stopl','Stop set here')}</div>`;if(go2){const t=A.left;A.left=null;const z=A.t0;A.t0=Date.now()-A.el*1000;const k=S.voice,b=S.beep;S.voice=S.beep=false;pace();S.voice=k;S.beep=b;A.t0=z;A.left=t;const d=$('bb');d.querySelector('b').textContent='Paused';d.querySelector('span').textContent='';d.querySelector('u').style.transition='none'}}
  else{const g=sug(s.x,s.n);
   M.innerHTML=posture(s.x)+`<div class="txt"><h1>${esc(e.n)}</h1><p class="auto">${go2?'Paused. Starts':'Starts'} by itself in <b class="num" id="big">${Math.ceil(left())}</b></p>${wu?`<p class="sug">Warm-up set: ${WU} easy reps with about half the weight, around ${Math.max(1,Math.round(v.w/2))} kg.</p>`:g.t&&!done.length?`<p class="sug">${esc(g.t)}</p>`:''}
   <div class="steps">${unit(s.x)?st('w',v.w,wu?'Working weight, '+unit(s.x):unit(s.x)):''}${hold||wu?'':st('r',v.r,`reps${e.side?' each side':''}, aim ${e.lo}–${e.hi}`)}</div>${s.pair?`<p class="pc">Combo: ${s.x===s.pair[0]?'go straight to '+esc(X[s.pair[1]].n.toLowerCase())+' after this set':'rest after this set'}.</p>`:''}${points(s.x)}<h3>Get set</h3>${ul(e.set)}<h3>Avoid</h3>${ul(e.bad)}${e.t?`<h3>Tempo</h3><p>${tempo(e)}</p>`:''}${later()}<div class="more">${A.steps.slice(A.i+1).some(q=>q.ph==='lift')?btn('later','Do later'):''}${btn('skip',s.pair?'Skip combo':'Skip exercise')}</div></div>`;
