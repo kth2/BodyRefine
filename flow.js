@@ -63,7 +63,7 @@ const frames=e=>{const f=e.kf.map(r=>full(e,r[3]));return e.mir?f.concat(f.map(e
 const cache={},get=x=>cache[x]??=(()=>{const e=X[x],f=frames(e).map(q=>{const r=q.t*Math.PI/180,s=[q.p[0]+TR*Math.sin(r),q.p[1]-TR*Math.cos(r)];return{...q,La:q.La||[s[0]+q.L[0],s[1]+q.L[1]],Ra:q.Ra||[s[0]+q.R[0],s[1]+q.R[1]]}}),d=[...e.kf,...(e.mir?e.kf:[])];return{f,d}})();
 const mix=(a,b,k)=>typeof a==='number'?a+(b-a)*k:[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k];
 /* phase at time t inside one repeat */
-const at=(x,t)=>{const{d}=get(x);let i=0;t%=X[x].one;while(t>=d[i][0]&&i<d.length-1){t-=d[i][0];i++}return{i,q:t/d[i][0],left:Math.ceil(d[i][0]-t-1e-6),rem:d[i][0]-t,w:d[i][1],br:d[i][2],half:X[x].mir&&i>=X[x].kf.length?1:0}};
+const at=(x,t)=>{const{d}=get(x);let i=0;t%=X[x].one;while(t>=d[i][0]&&i<d.length-1){t-=d[i][0];i++}return{i,q:t/d[i][0],left:Math.ceil(d[i][0]-t-1e-6),rem:d[i][0]-t,len:d[i][0],w:d[i][1],br:d[i][2],half:X[x].mir&&i>=X[x].kf.length?1:0}};
 const pose=(x,t)=>{const{f}=get(x),{i,q}=at(x,t),k=(1-Math.cos(Math.PI*Math.min(1,q*1.08)))/2,A=f[(i+f.length-1)%f.length],Z=f[i],o={};for(const n of['p','t','cv','hd','sh','heel','La','Ra','a','b'])o[n]=mix(A[n],Z[n],k);return o};
 const ik=(a,b,l,m,score)=>{let dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy)||1;const D=Math.min(d,l+m-.4);if(D<d){b=[a[0]+dx/d*D,a[1]+dy/d*D];dx=b[0]-a[0];dy=b[1]-a[1];d=D}const u=(l*l-m*m+d*d)/(2*d),h=Math.sqrt(Math.max(0,l*l-u*u)),cx=a[0]+dx/d*u,cy=a[1]+dy/d*u,p=[cx-dy/d*h,cy+dx/d*h],q=[cx+dy/d*h,cy-dx/d*h];return{j:score(p)>=score(q)?p:q,e:b}};
 const n1=v=>v.toFixed(1),pt=p=>n1(p[0])+' '+n1(p[1]);

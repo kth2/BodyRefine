@@ -137,15 +137,16 @@ const wake=async()=>{try{if(A&&!document.hidden)lock=await navigator.wakeLock?.r
    Everything moves on by itself. A.left holds the seconds left while paused ---------- */
 let key='';
 /* ---------- breathing: one guide for every move. The ball grows on the in-breath and shrinks on the out-breath ---------- */
-const isB=x=>/^s\d$/.test(x);
 const BALL='<div class="breath" id="bb"><i><u></u></i><p><b></b><span></span></p></div>';
 const BTX={in:'吸气 Breathe in',out:'呼气 Breathe out',hold:'稳住 Stay tight','':'自然呼吸 Breathe normally'};
 function ball(k,left,id,voice,num){const d=$('bb');if(!d)return;d.querySelector('span').textContent=num||(k?Math.max(1,Math.ceil(left-1e-6)):'');const q=id+k;if(d.dataset.q===q)return;const fresh=!d.dataset.q;d.dataset.q=q;d.querySelector('b').textContent=BTX[k];
- const u=d.querySelector('u');if(fresh&&k==='out'){u.style.transform='scale(1)';u.offsetWidth}if(k!=='hold'){u.style.transition=`transform ${Math.max(.3,left)}s linear`;u.style.transform=`scale(${k==='in'?1:k==='out'?.35:.65})`}if(voice&&S.bv&&k&&k!=='hold')say(voice==='zh'?(k==='in'?'吸':'呼'):k==='in'?'In':'Out')}
+ const u=d.querySelector('u');if(fresh&&k==='out'){u.style.transform='scale(1)';u.offsetWidth}if(k!=='hold'){u.style.transition=`transform ${Math.max(.3,left)}s linear`;u.style.transform=`scale(${k==='in'?1:k==='out'?.35:.65})`}if(voice&&S.bv&&k&&k!=='hold')say(voice==='zh'?cueZh(k,left):`${k==='in'?'In':'Out'}, ${Math.round(left)} seconds`)}
+/* spoken cue with its length. A phase under 1.5 s is too short to say more than one word */
+const secZh=n=>(n===2?'两':n)+'秒',cueZh=(k,s)=>s<1.5?(k==='in'?'吸':'呼'):(k==='in'?'吸气，':'呼气，')+secZh(Math.round(s));
 /* a steady rhythm: a seconds in, b seconds out */
 const rhythm=(t,a,b,voice)=>{t=Math.max(0,t);const c=t%(a+b),r=Math.floor(t/(a+b));c<a?ball('in',a-c,r,voice):ball('out',a+b-c,r,voice)};
 const bOf=p=>p.br==='Breathe in'?'in':p.br==='Breathe out'?'out':'hold';
-const breathText=x=>{const e=X[x];if(isB(x))return'';if(e.kf)return'<h3>呼吸</h3><p>起吸落呼，开吸合呼，蓄力时吸，发力时呼。跟不上就自然呼吸，不要憋气。</p>';
+const breathText=x=>{const e=X[x];if(e.kf)return'<h3>呼吸</h3><p>起吸落呼，开吸合呼，蓄力时吸，发力时呼。跟不上就自然呼吸，不要憋气。</p>';
  if(e.t)return`<h3>呼吸 Breathing</h3><p>Out on the hard part (${e.t.b.toLowerCase()}), in on the way back (${e.t.a.toLowerCase()}). Do not hold your breath through a whole rep.</p>`;
  if(e.k==='hold')return'<h3>呼吸 Breathing</h3><p>Small, steady breaths: 3 seconds in, 3 seconds out.</p>';const[a,b]=e.b||[4,6];return`<h3>呼吸 Breathing</h3><p>${a} seconds in, ${b} seconds out${e.b?'':', through the nose if you can'}.</p>`};
 const cur=()=>A.steps[A.i],keep=()=>put('act',A),snap=()=>{back.push(JSON.stringify(A));if(back.length>60)back.shift()};
@@ -186,11 +187,13 @@ function tick(){if(!A||$('play').hidden)return;const t=Math.floor(((A.st==='done
  const l=left(),n=Math.ceil(l),b=$('big');if(b)b.textContent=mmss(n);const s=cur(),e=X[s.x],q=A.tot-l;
  if(A.st==='work'){if(s.b&&!A.sw&&l<=A.tot/2){A.sw=1;tone(660,.3);buzz();say('Switch sides');$('sw').textContent='Now the other side'}
   if(e.kf&&CL[s.x]){const c=CL[s.x],L=A.tot/s.n,r=Math.min(s.n,Math.floor(q/L)+1);$('fr').textContent=`跟着影片做，第 ${r} 轮，共 ${s.n} 轮`;$('fb').textContent=mmss(n);
-   if(s.x==='tj24'){const v=document.querySelector('#mid video'),p=FIG.at('tj24',Math.max(0,(v?.currentTime||0)-c.start));$('fw').textContent=p.w;if(p.i!==key){key=p.i;say(p.w)}}else{const i=Math.floor(q/12);if(i!==key){key=i;if(i&&n>4)say(e.c[i%e.c.length])}}}
-  else if(e.kf){const p=FIG.at(s.x,q),r=Math.min(s.n,Math.floor(q/e.one)+1),id=r+'.'+p.i;$('fw').textContent=p.w;$('fb').textContent=(p.br==='in'?'吸气 ':p.br==='out'?'呼气 ':'停 ')+p.left;$('fr').textContent=`第 ${r} 遍，共 ${s.n} 遍${e.mir?p.half?'，另一边':'，第一边':''}`;if(id!==key){key=id;tone(p.br==='in'?520:p.br==='out'?390:450,.12);say(p.w+(p.br&&(r===1||S.bv&&!isB(s.x))?p.br==='in'?'，吸气':'，呼气':''))}}
+   if(s.x==='tj24'){const v=document.querySelector('#mid video'),p=FIG.at('tj24',Math.max(0,(v?.currentTime||0)-c.start));$('fw').textContent=p.w;if(p.i!==key){key=p.i;say(p.w)}}else{const i=Math.floor(q/12);if(i!==key){key=i;if(i&&n>4&&!(S.bv&&c.bt?.length))say(e.c[i%e.c.length])}}}
+  else if(e.kf){const p=FIG.at(s.x,q),r=Math.min(s.n,Math.floor(q/e.one)+1),id=r+'.'+p.i;$('fw').textContent=p.w;$('fb').textContent=(p.br==='in'?'吸气 ':p.br==='out'?'呼气 ':'停 ')+p.left;$('fr').textContent=`第 ${r} 遍，共 ${s.n} 遍${e.mir?p.half?'，另一边':'，第一边':''}`;if(id!==key){key=id;tone(p.br==='in'?520:p.br==='out'?390:450,.12);say(p.w+(p.br&&S.bv?'，'+cueZh(p.br,p.len):''))}}
   else if(e.pc){const b=Math.floor(q/e.pc);if(b!==key){key=b;if(n>3)tone(b%2?520:430,.05)}}else rhythm(q,4,6,'en');
   if(e.b)rhythm(q,e.b[0],e.b[1],e.b[0]>2&&'en');
-  if(e.kf&&!isB(s.x)){const c=CL[s.x],L=c?.bt;if(!c){const p=FIG.at(s.x,q);ball(p.br,p.rem,Math.floor(q/e.one)+'.'+p.i)}else if(L?.length){const v=document.querySelector('#mid video'),t=Math.max(0,(v?.currentTime||0)-c.start);let i=L.length-1;while(i&&L[i][0]>t)i--;ball(L[i][1],((i+1<L.length?L[i+1][0]:c.end-c.start)-t)/rateOf(c),i,'zh')}else ball('',0,'n')}}
+  if(e.kf){const c=CL[s.x],L=c?.bt;if(!c){const p=FIG.at(s.x,q);ball(p.br,p.rem,Math.floor(q/e.one)+'.'+p.i)}else if(L?.length){const v=document.querySelector('#mid video'),t=Math.max(0,(v?.currentTime||0)-c.start),z=L.length-1,wrap=z>0&&L[0][1]===L[z][1],R=rateOf(c);let i=z;while(i&&L[i][0]>t)i--;
+   /* a breath that runs over the loop point is one breath */
+   const end=i<z?L[i+1][0]:c.end-c.start+(wrap?L[1][0]:0);ball(L[i][1],(end-t)/R,wrap&&i===0&&q*R>L[1][0]+.5?z:i,'zh')}else ball('',0,'n')}}
  if(A.st==='rest'&&!A.chg)rhythm(q,4,6);
  if(A.st==='hold'){rhythm(q,3,3);const i=Math.floor(q/8)%3;if(i!==key){key=i;$('tip').textContent=e.pts[i][2];if(q>2)say(e.pts[i][2])}}
  if(n!==A.n){A.n=n;if(n<=3&&n>0)tone(600,.1);if(A.st==='rest'&&n===10&&A.tot>20)say('Ten seconds. Get ready')}
@@ -218,7 +221,7 @@ function draw(){const P=$('play'),s=cur();$('home').hidden=true;P.hidden=false;
  if(A.st==='done'){const n=Object.values(A.log).reduce((a,l)=>a+l.length,0);M.innerHTML=`<div class="txt"><h1>Workout complete</h1><p class="num big">${Math.max(1,Math.round((A.end-A.start)/6e4))} min</p><p>${PLANS[A.plan].soft?PLANS[A.plan].n.split(':')[0]+' 完成。慢慢走动一两分钟再坐下。':n+' strength sets logged.'}</p>${Object.entries(A.log).map(([x,l])=>`<p style="margin-top:10px"><b>${esc(X[x].n)}</b><br>${l.map(q=>(q.w?q.w+' kg × ':'')+q.r+(X[x].k==='hold'?' s':'')).join(', ')}</p>`).join('')}</div>`;
   B.innerHTML=btn('save','Save workout',1);return tick()}
  const e=X[s.x],done=A.log[s.x]||[],wu=!s.s&&isWu(s.x),hold=e.k==='hold',v=A.v[s.x]||sug(s.x,s.n),num=`<p class="num big" id="big">${mmss(Math.ceil(left()))}</p>`,sets=wu?'Warm-up set':`Set ${done.length+1} of ${s.n}`;
- if(e.kf){const bb=A.st==='work'&&!isB(s.x);M.innerHTML=figs(s.x)+`<div class="txt${bb?' hasb':''}">${bb?BALL:''}<p class="sug" id="fr">${A.left!=null?'Paused':A.st==='ready'?`Get ready: ${s.n} ${CL[s.x]?'轮':'遍'}`:''}</p><h1 id="fw">${A.st==='ready'||CL[s.x]?esc(e.n):''}</h1>${A.st==='ready'?num:CL[s.x]?'<p class="num fb" id="fb"></p><span id="big" hidden></span>':'<p class="num fb" id="fb"></p><p class="mute2"><span id="big"></span> left, '+esc(e.n)+'</p>'}${ul(e.c)}<p style="margin-top:8px"><b>避免：</b>${e.avoid}</p></div>`;
+ if(e.kf){const bb=A.st==='work';M.innerHTML=figs(s.x)+`<div class="txt${bb?' hasb':''}">${bb?BALL:''}<p class="sug" id="fr">${A.left!=null?'Paused':A.st==='ready'?`Get ready: ${s.n} ${CL[s.x]?'轮':'遍'}`:''}</p><h1 id="fw">${A.st==='ready'||CL[s.x]?esc(e.n):''}</h1>${A.st==='ready'?num:CL[s.x]?'<p class="num fb" id="fb"></p><span id="big" hidden></span>':'<p class="num fb" id="fb"></p><p class="mute2"><span id="big"></span> left, '+esc(e.n)+'</p>'}${ul(e.c)}<p style="margin-top:8px"><b>避免：</b>${e.avoid}</p></div>`;
   B.innerHTML=main()+`<div>${A.st==='ready'?btn('now','Start now'):''}${btn('skip','Skip this one')}</div>`}
  else if(s.s){M.innerHTML=pic(s.x)+`<div class="txt"><h1>${esc(e.n)}</h1>${num}${A.st==='work'?BALL:''}<p class="sug" id="sw">${A.left!=null?'Paused':A.st==='ready'?'Get into position':s.b?(A.sw?'Now the other side':'First side, switch halfway'):'Go'}</p>${e.pace?`<p class="pc">${e.pace}</p>`:''}${ul(e.c)}</div>`;
   B.innerHTML=main()+`<div>${A.st==='ready'?btn('now','Start now'):''}${btn('skip','Skip this one')}</div>`}
